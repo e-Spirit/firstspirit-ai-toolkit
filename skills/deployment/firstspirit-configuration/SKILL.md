@@ -1,10 +1,10 @@
 ---
 name: firstspirit-configuration
-description: Configuring a FirstSpirit project and server after it exists, first topic permissions. Use it to set up or repair who can see a project and what each role may do in each store and workflow (groups and roles, store permissions, workflow permissions, BasicWorkflows, external groups on FirstSpirit Cloud), by hand with a checklist or with a tool that plans, applies and verifies from a role policy. Also for "I cannot see the project in the clients", "permissions were lost after the import", "which group may release", "configure a module's project component".
+description: Configuring a FirstSpirit project and server after it exists, first topic permissions. Use it to set up or repair who can see a project and what each role may do in each store and workflow (groups and roles, store permissions, workflow permissions, BasicWorkflows, external groups on FirstSpirit Cloud), by hand with a checklist or with a tool that plans, applies and verifies from a role policy. Also for "I cannot see the project in the clients", "permissions were lost after the import", "which group may release", "set up the projects for a workshop or hackathon", "creating a global content page answers 403", "configure a module's project component".
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -39,6 +39,7 @@ is not enforced (one project may have `Editor`, another `Redaktion`).
 |---|---|
 | Decide roles, groups and rights; fix "I cannot see / do / release" | `references/permissions.md` |
 | Apply a role policy to a project and prove it | `scripts/permissions/` |
+| Prepare the projects of a workshop or hackathon; a `403` on the first global content page | `references/permissions.md` → *Before a workshop or hackathon* |
 | Workflow permissions (authorise a workflow in a store) | `references/workflows.md` |
 | ServerManager menu labels, German and English | `references/servermanager-labels.md` |
 | Project component and options of an installed module; who may use it; schedules it adds | `references/module-configuration.md` |

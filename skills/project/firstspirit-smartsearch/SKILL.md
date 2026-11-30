@@ -14,9 +14,9 @@ description: >-
   headless), and on-prem operations (ZooKeeper, Solr, application.yml, LDAP/OIDC, SSL,
   5.11 systemd, updates). Not for licensing positioning.
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

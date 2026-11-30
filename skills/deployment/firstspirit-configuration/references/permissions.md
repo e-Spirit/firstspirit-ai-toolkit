@@ -55,6 +55,35 @@ The numbers are a starting point in `scripts/permissions/policy.example.json`, n
 4. Per store: set which groups may start which workflow (request release for editors, release for chief editors).
 5. Read it back: as an editor, a chief editor and an admin, try one thing each (change a page; request release; release). UI names and paths: `[verify]`.
 
+## Before a workshop or hackathon
+
+Projects made for a group (one per participant, branched from a base project or created on the day) fail in
+the same way every time `[observed]` (DevCon hackathon, 2026-11-03 / 04, FirstSpirit 2026.11): a project
+created during the event had no write right on the **Global content store**, so the first global content
+page answered `403` and the participant lost a quarter of an hour until a helper fixed it; and a wrong project
+id in one participant's connection file wrote into the base project. The checklist, run before the first
+participant connects and again for every project created later:
+
+0. A project **imported from an export** (fs-cli, `--permissionMode NONE`) starts with `Administrators` and `Everyone`
+   only and the System project apps alone `[observed]` (2026-11-06, FirstSpirit 2026.11). Before anything else: create
+   the participant group and add the people, because a user without a group in the project cannot open it in
+   SiteArchitect or ContentCreator and does not see it in the project list unless they are a server administrator
+   `[observed]`; the REST API is expected to behave the same, not yet tested `[verify]`. Then the project apps the
+   route needs: **BasicWorkflows** when the editor route is tried by a person (release and delete through the
+   workflows; the workflows and scripts come with the export, the module does not), **CaaS Connect** when the headless
+   part is built; the REST module needs no project app (`module-configuration.md`).
+1. Every participant group has the Developer set on the **Template store and the Global store** (see the
+   role table), and the editor rights on Page, Site, Media and Content, in every participant project.
+2. The base project is **read-only** for participants (remove their write rights there, or do not give them
+   the access group); a wrong project id then fails with `403` instead of writing into the template everyone
+   copies.
+3. Read it back over REST with a participant's credentials: `POST …/global-content/` of a throwaway page on
+   one project, deleted afterwards (`firstspirit-rest-api`); a `403` here is the finding, not a mystery on the day.
+4. A project created after the check gets the same three steps before its owner starts.
+
+With the tool: one policy, `apply` per project, `verify` for all of them; the policy's groups must exist in
+every project (`apply` says which do not).
+
 ## Automated
 
 ```bash
@@ -81,6 +110,7 @@ Output of a successful run is the script's `[INFO]` log lines `[observed]`; a sc
 | Everything was set, and after an import it is gone | Imported with a mode that did not carry it, or a branch export overrode main | Check `--permissionMode` on both sides; run `verify` after the import |
 | `plan` says a workflow is not in the Template Store | The module that provides it (BasicWorkflows) is not installed in this project, or the policy uses a name the project does not have (the example policy names `release`, the uid of the BasicWorkflows release package) | Install it first, or take the workflow out of the policy; `report` lists the project's workflows |
 | `apply` says a group does not exist | The group is not in the project and the policy has no external string for it | Add it to `policy.local.json` (not committed) |
+| A script or a REST call answers `403` on creating a global content page, while pages and templates work | Write right on the Global content store missing for the group — typical for a project created in a hurry (a workshop project made on the day) | Set the Developer rights on the Global store for the group; see *Before a workshop or hackathon* |
 | The permissions are right and a script that sets them keeps regressing | The script is the only record | Keep the policy in Git and run `verify` in CI |
 
 ## Not covered

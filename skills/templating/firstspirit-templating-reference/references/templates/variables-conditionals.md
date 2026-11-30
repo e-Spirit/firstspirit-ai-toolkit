@@ -130,6 +130,16 @@ condition therefore does protect a null access in the branch. What does fail is 
 `null` or not a boolean: `if()` throws instead of choosing. With two arguments and a false condition
 the result is the empty string `""`, not `null` (`isNull` false, `isEmpty` true) `[observed]`.
 
+### There is no ternary operator
+
+`cond ? a : b` does not exist in the template language. The parser stops at the `?`, the expression
+fails, and every page that renders the template prints the template's tags as text instead of the
+output `[observed]` (three section templates written by an AI assistant, FirstSpirit 2026.11,
+2026-11-04; the preview showed it at once). The inline form is the `if()` function above:
+`$CMS_VALUE(if(st_primary, "btn-primary", "btn-secondary"))$`. Code generated from other
+template languages (JSP, Twig, JavaScript) brings the ternary in; search a handed-over channel for
+` ? ` before anything else.
+
 ### If-elsif-else
 
 ```

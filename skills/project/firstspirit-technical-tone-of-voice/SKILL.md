@@ -13,9 +13,9 @@ description: >-
   templates, the Access API, CaaS, FSM modules) at the reader's depth. Use it even
   when the request does not say "tone of voice". Not for marketing or brand copy.
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
