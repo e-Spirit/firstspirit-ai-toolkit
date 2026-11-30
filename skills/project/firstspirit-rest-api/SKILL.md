@@ -48,6 +48,9 @@ scripts/fs-rest.sh POST /pages/home/actions --json ./tmp/release.json
 `--json`, `--text`, `--xml` and `--file` set the body and its Content-Type (rule 4); the body is always a file (rule 2).
 `--out FILE` keeps a response, `--status` prints the code after the body, `--raw` drops the status line. Exit 0 on 2xx,
 1 otherwise with a one-line hint for 000, 401, 403 and 404. Read-only by itself: a write is whatever you send.
+`--target` asks the server for the project and exits 1 with the reason when the answer is not 2xx (wrong password, wrong project id, host
+not reachable): only a `status 200` line confirms the target. The connection file is the first one found, so a stray `.env` of another
+project in the working directory wins over `~/connection.env`; every write therefore names the project id and the file in its status line.
 The script is bash and curl only (no jq inside); `jq` on its output is yours. Verified live on 2026-11-06 (FirstSpirit 2026.11)
 `[observed]`.
 
