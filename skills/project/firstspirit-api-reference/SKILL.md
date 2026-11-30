@@ -14,9 +14,9 @@ description: >-
   uid". Pair with firstspirit-scripting (how to run code + the script contexts)
   and firstspirit-module-development (how to package it).
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

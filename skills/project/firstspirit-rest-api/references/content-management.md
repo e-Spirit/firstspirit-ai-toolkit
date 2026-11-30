@@ -239,10 +239,37 @@ Content is an HTML/text string:
   "content": "<p>This is <b>formatted</b> text.</p>"
 }
 ```
-- A PATCH whose content contains **inline links** answered `500` `[observed]`; the cause
-  is not isolated (link markup, or the link's reference attributes). Read the field back
-  from an element that already holds such a link and send that shape, or leave the link to
-  an editor.
+- **Inline links (5.2.261313):** the content uses an anchor dialect. Every `<a>` carries
+  `data-link-template="<link template uid>"` to create a link, or `data-link-index="<n>"` to keep an
+  existing one; an anchor with neither answers `400` "Anchor must have a data-link-index or
+  data-link-template attribute", and a stored link with no matching anchor in the submitted content is
+  removed for good. The link template must be in the editor's `LINKEDITORS`. `[observed]`, 2026-11-30:
+  `PATCH …/form/{editor}/DE` with `<p>See <a data-link-template="zz_lt">this page</a> now</p>` → `200`;
+  read back, the anchor is `<a href="#" data-link-template="zz_lt" data-link-index="0">FIRSTSPIRIT_LINK</a>`.
+  Then `GET …/form/{editor}/{lang}/links/` lists the links by 0-based index (the same index as
+  `data-link-index`; it changes when the content changes, so do not cache it across a write),
+  `GET …/links/{index}` reads one, and `PATCH …/links/{index}` with a LinkDTO
+  (`{"language","text","template"?,"form":{"editors":[…]}}`) writes the link template's form
+  (`lt_title` = "Hello" → read back) and switches the template when `template` is given; editors the body
+  omits keep their value. The same routes exist for page forms and section forms (with or without the
+  language). The link's `text` came back empty after the PATCH while the anchor text stayed
+  `FIRSTSPIRIT_LINK` `[observed]`: do not rely on it to set the visible text. Before 5.2.261313 a
+  PATCH with an inline link answered `500` `[observed]` (module `0.0.25-beta`).
+- **Check rich text before you write it.** `POST /templates/{section|page|link}-templates/{uid}/gom/editors/{editor}/validate`
+  with a FormEditorDTO (`{"name","type":"CMS_INPUT_DOM","content":"<html>"}`) answers `200` with
+  `{"valid","characters","maxCharacters","findings":[{"type","tag","template","text","message"}]}`
+  and writes nothing `[observed]`. Finding types seen: `FORMAT_NOT_ALLOWED` (the tag's format template is
+  not in the editor's `FORMATS`, for example `p` or `u`) and `FORMAT_UNKNOWN` (no visible format template
+  for the tag, for example `script`). The spec lists seven more that were not provoked here: `LINK_TEMPLATE_NOT_ALLOWED`,
+  `LINK_TEMPLATE_UNKNOWN`, `TABLE_NOT_ALLOWED`, `LIST_NOT_ALLOWED`, `BOLD_NOT_ALLOWED`, `ITALIC_NOT_ALLOWED` and `MAX_CHARACTERS_EXCEEDED`. Run it on agent-generated HTML and correct the content (or the
+  editor) from the findings, instead of discovering a rejected tag in the client.
+- **Configure the editor itself.** `GET` and `PATCH …/templates/{section|page|link}-templates/{uid}/gom/editors/{editor}`
+  read and set the editor's configuration (`formats`, `linkEditors`, `rows`, `maxCharacters`, …) as a
+  FormEditorDTO: `{"name":"st_body","type":"CMS_INPUT_DOM","configuration":{"formats":["b","i","p","u"]}}` → `200`;
+  the GOM read back shows the matching `<FORMATS><TEMPLATE name=…/>` block. `[observed]`: `showsTable: true`
+  in the same PATCH was accepted without effect (the read-back stayed `false`). The format templates themselves:
+  `GET|PATCH …/templates/format-templates/{uid}/settings` (`tooltip`, `display` BLOCK/INLINE, `alignment`,
+  `bold`, `italic`, `underline`, …); a field sent as `null` is left unchanged, `""` clears a text field.
 - **Lists: write `<p><ul style="N" [start="M"]>…</ul></p>`, not a bare `<ul>` and never `<ol>`**
   `[observed]` (REST `0.0.25-beta`, FS 5.2.261116, repeated tests 2026-10-09 to 2026-10-12). The
   clients store a list as `<ul data-list-attributes="…" style="list-style-type:…;">` where
@@ -388,12 +415,22 @@ Content is an array of identifier strings:
     "text": "Read more",
     "form": {
       "editors": [
-        {"name": "lt_text", "type": "CMS_INPUT_TEXT", "content": "Read more"}
+        {"name": "lt_text", "type": "CMS_INPUT_TEXT", "content": "Read more"},
+        {"name": "lt_target", "type": "CMS_INPUT_COMBOBOX", "content": {"key": "_blank", "value": "New window"}}
       ]
     }
   }
 }
 ```
+
+Two shapes the PATCH insists on `[observed]` (2026-11-04, FirstSpirit 2026.11, hackathon development
+server; module version not recorded):
+- `language` is required in the link content **even when the component is language-independent**
+  (`useLanguages="no"`); a PATCH without it answers `400`.
+- A `CMS_INPUT_COMBOBOX` inside the link form takes an **object with `key` and `value`**, as above;
+  the plain key as a string answers `400`.
+- The link's own text editor (the `text` shown in the link) cannot be set over REST on that version:
+  write the editors in `form`, read back, and tell the person which text is left to set in the client.
 
 #### CMS_INPUT_DOMTABLE
 **Not supported for writing via REST API.** Read-only — returns XML table string.

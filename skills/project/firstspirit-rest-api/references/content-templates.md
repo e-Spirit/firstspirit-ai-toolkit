@@ -158,6 +158,11 @@ curl -s -K "$FS_CURLRC" \
 - The root is `<CMS_MODULE>` with the editors as direct children. Wrapping them in `<FORM>` answers `400 Form elements must be named!`.
 - A link template that an `FS_CATALOG` (`<TEMPLATES type="link">`) or a link editor names must exist before the `PUT`; otherwise the write answers `500`. Create order: link templates, section templates, page templates, then the whitelist of a content area.
 - Creating a template is `POST` (create), then `PUT …/gom`, then `PUT …/channel-sources/html`.
+- **Restructuring a form that already has content works in place** `[observed]` (2026-11-04, FirstSpirit 2026.11,
+  nine templates with filled pages): a `PUT …/gom` that wraps the existing editors in `<CMS_GROUP>` blocks and
+  changes labels keeps every stored value, as long as the editor names stay the same; the page content read back
+  unchanged. A `<LANGINFO>` listed twice for one language is merged by the server, not rejected. Rename an editor
+  and its content is gone: for that, add the new editor, copy the values over `PATCH …/form/…`, then remove the old one.
 
 ### Read Parsed Form Summary (read-only)
 Returns JSON list of editors with name, type, description — no content values:

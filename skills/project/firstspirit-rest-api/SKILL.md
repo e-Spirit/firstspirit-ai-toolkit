@@ -1,19 +1,17 @@
 ---
 name: firstspirit-rest-api
 description: >
-  FirstSpirit REST API expert for CMS operations via curl against /rest/v1/ (REST module, open beta). Use whenever working with the FirstSpirit REST API: creating or editing templates (GOM, Rules,
-  Channel-Sources, page-template content areas), pages, sections, page references and folders, writing form
-  field values (every editor type including FS_CATALOG, FS_REFERENCE, CMS_INPUT_DOM with lists and links),
-  media upload and resolutions, data sources and datasets, Global Content Area pages, release or delete
-  through /actions, revisions, running a BeanShell script through /scripts/{name}/execute, search and
-  by-uid, pagination, the OpenAPI document, the .env and curl setup, error codes, and what is not available
-  over REST. Triggers on: REST API calls to FirstSpirit, curl against /rest/v1/, page/section management,
-  form field PATCH, media upload, content search, "run a script over REST", "curl returns 401 although the
-  credentials are right". Also creating table templates, tables and data sources (via a script).
+  FirstSpirit REST API expert (REST module, open beta): CMS operations against /rest/v1/. Creating or editing templates (GOM, Rules,
+  Channel-Sources, content areas), pages, sections, page references, folders (create, move, delete a tree), form field values (every editor
+  type, FS_CATALOG, FS_REFERENCE, CMS_INPUT_DOM with inline links, rich text validated before writing), media upload and resolutions, data
+  sources and datasets, Global Content Area pages, release and delete, running a BeanShell script through /scripts/{name}/execute, search,
+  pagination, the OpenAPI document, the connection file and the client scripts/fs-rest.sh ("how do I connect to the API": run it, never
+  write a client per request), error codes, what REST cannot do. Triggers on: any REST call to FirstSpirit, curl against /rest/v1/, form
+  field PATCH, media upload, "run a script over REST", "401 although the credentials are right". Also table templates via a script.
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -31,7 +29,29 @@ metadata:
 
 ## Setup
 
-Load credentials before any API call and hand them to curl through a config file, never on
+**Use the shipped client, do not write one.** `scripts/fs-rest.sh` (next to this file) makes one call per line, with the
+connection taken from a file: `FS_CONNECTION_FILE`, else `connection.env` or `.env` in the working directory, else
+`~/connection.env`. The file holds `FS_USERNAME`, `FS_PASSWORD`, `FS_PROJECT_ID` and `FS_REST_BASE_URL`
+(`https://host/rest/v1`; `FS_HOST` with the host alone works too). It is read line by line, never sourced, the password
+never reaches a command line or the output, and the body comes back on stdout with the status on stderr:
+```bash
+scripts/fs-rest.sh --target                                    # host, project id and name, user: check this before the first write
+scripts/fs-rest.sh GET /pages/ | jq '.[].uid'                  # a path is relative to the project ...
+scripts/fs-rest.sh GET /projects/                              # ... unless it starts with /projects, /server or /openapi
+scripts/fs-rest.sh GET /v3/api-docs --out ./spec.json        # the OpenAPI document of the server (/rest/v3/api-docs)
+scripts/fs-rest.sh PATCH /pages/home/sections/1/form/st_text/DE --json ./tmp/payload.json
+scripts/fs-rest.sh PUT /templates/section-templates/teaser/channel-sources/html --text ./tmp/teaser.html
+scripts/fs-rest.sh PUT /templates/section-templates/teaser/gom --xml ./tmp/teaser.gom.xml
+scripts/fs-rest.sh PUT /media/hero/data --file ./hero.jpg      # multipart, part "file"
+scripts/fs-rest.sh POST /pages/home/actions --json ./tmp/release.json
+```
+`--json`, `--text`, `--xml` and `--file` set the body and its Content-Type (rule 4); the body is always a file (rule 2).
+`--out FILE` keeps a response, `--status` prints the code after the body, `--raw` drops the status line. Exit 0 on 2xx,
+1 otherwise with a one-line hint for 000, 401, 403 and 404. Read-only by itself: a write is whatever you send.
+The script is bash and curl only (no jq inside); `jq` on its output is yours. Verified live on 2026-11-06 (FirstSpirit 2026.11)
+`[observed]`.
+
+The raw curl form, when the script is not at hand: load credentials before any API call and hand them to curl through a config file, never on
 the command line (`-u` shows the password in the process list for the duration of every call):
 ```bash
 source .env
@@ -99,7 +119,8 @@ Wrong Content-Type = silent acceptance (raw-text endpoints without a declared in
 | Pages/PageRefs/Media create | POST | `application/json` | Create DTO JSON |
 | `/media/{uid}/data` | PUT | `multipart/form-data` | File upload |
 | `/media/{uid}/rename` | PATCH | `application/json` | `{"name":"…","language":"XX"}` (RenameRequestDTO — sets display name, **not** uid; `{uid}` → 500) |
-| `/{page,page-reference,medium}-folders/**` | PATCH | `application/json` | Folder property DTO |
+| `/{page,page-reference,medium}-folders/**`, `/template-folders/{container}/**` | POST, PATCH | `application/json` | Create (`uid` required) or update folder DTO |
+| `…/{uid}/move` | PATCH | `application/json` | `{"parent":"<folder path>","index":n}` (a path such as `/blog/2026`, not a uid) |
 | `/scripts/{name}/template-sets/{ts}` | PUT | `text/plain` | Raw script code |
 | `/scripts/{name}/gom` | PUT | `text/xml` | Script GOM XML |
 | `/modules/` | POST | `multipart/form-data` | `.fsm` module upload |
@@ -288,7 +309,7 @@ GET    /projects/{id}/media/{uid}/revisions/    GET .../revisions/{revisionId}
 ```
 
 Media limits seen in `0.0.25-beta` `[observed]` (2026-10-14, one server):
-- The `0.0.25-beta` OpenAPI document offers `GET` and `PATCH` on `medium-folders` and no create operation, and no operation that moves a medium into a folder. Where the folder matters, encode it in the uid (for example `<prefix>_<folder>_<stem>`) and reference by uid.
+- **A medium is created in the media root, and `PATCH /media/{uid}/move` puts it into a folder.** `POST /media/` takes no folder (its DTO has `uid`, `filename` and `type`, all three required), so every upload lands in the root; then `{"parent":"<folder path>","index":n}` on `…/media/{uid}/move` moves it (the path of the folder, for example `/images/2026`; see *Folders and moving elements*), and `medium-folders` can be created first (see *Folders and moving elements*) `[observed]` (FirstSpirit 5.2.261313, 2026-11-30). On the `0.0.25-beta` module neither existed: the OpenAPI document offers `GET` and `PATCH` on `medium-folders` only, so encode the folder in the uid (`<prefix>_<folder>_<stem>`) and say that the move is a step in the client. Check the server's spec (`/rest/v3/api-docs`) for `…/move` before you rely on it.
 - Create with `POST /media/` (type `FILE` or `PICTURE`), then `PUT /media/{uid}/data` as multipart. SVG must be created as `FILE`, not `PICTURE`.
 - `parseFile` (the "Parse file" switch on a CSS file) is readable on `GET` but a `POST` ignores it and a `PATCH` answers `405`; the `actions` endpoint documents `copy` and `release` only. Set it in the client: CSS that needs `$CMS_REF(media:"uid")$` for its assets is uploaded over REST and parsed in the client.
 
@@ -340,7 +361,8 @@ POST   /projects/{id}/scripts/{name}/execute           # JSON in
 > **`POST /scripts/` answers `500`, not `409`, for a name that already exists** — the template
 > collections answer 409 on a duplicate, the scripts collection has no conflict handling. Do not
 > read the status; read the element back (`GET …/scripts/{name}`) and treat a 2xx as "exists".
-> *(Observed 2026-08-07.)*
+> *(Observed 2026-08-07; on 2026-11-06 a server on FirstSpirit 2026.11 answered `409 Element already exists` for the same
+> case `[observed]`, so the module may have gained the conflict handling; the read-back stays the safe check.)*
 >
 > **`POST /scripts/` does not fully honour the create DTO** (verified 0.0.23-beta): the stored
 > element comes back with `type: MENU` regardless of the `type` you send, and `description` is
@@ -394,14 +416,28 @@ GET|PATCH /projects/{id}/global-content/{gcaUid}/form/{editor}[/{lang}]
 GET|PATCH /projects/{id}/global-content/{gcaUid}/bodies/{body}/sections/{sectionId}/form/{editor}[/{lang}]
 ```
 
-### Folders
+### Folders and moving elements
 ```
-GET|PATCH /projects/{id}/page-folders/**
-GET|PATCH /projects/{id}/page-reference-folders/**
-GET|PATCH /projects/{id}/medium-folders/**
+GET|POST|PATCH|DELETE /projects/{id}/page-folders/**
+GET|POST|PATCH|DELETE /projects/{id}/page-reference-folders/**
+GET|POST|PATCH|DELETE /projects/{id}/medium-folders/**
+GET|POST|PATCH|DELETE /projects/{id}/template-folders/{container}/**     # container: section-templates, …
+PATCH /projects/{id}/{pages|page-references|media|scripts}/{uid}/move
+PATCH /projects/{id}/templates/{section|page|link|format}-templates/{uid}/move    # and schemas/{uid}/move
 ```
-PATCH (JSON) now supported to edit folder properties (e.g. metadata). `**` is the
-folder path within the store.
+Folder operations and `…/move` are in the spec of 5.2.261313 and were not in the spec of the same server on 2026-10-07 (module `0.0.25-beta`);
+read the spec of your server first (`fs-rest.sh GET /v3/api-docs`). `**` is the folder path within the store, **the parent folder for `POST`** (the root is the bare collection
+path or `root`). `[observed]` on 5.2.261313.3459377, 2026-11-30, in a throwaway project (page, medium and section-template folders; `page-reference-folders` is in the spec and was not run):
+
+- **Create:** `POST …/page-folders/` or `…/page-folders/<parent>` with `{"uid":"…","displayNames":{"DE":"…","EN":"…"},"index":0}`
+  (`uid` is the only required field) → `201`; `location` in the answer is the parent path. Template folders take the container in the path.
+- **Rename or move:** `PATCH` on the folder with `{"name":"…","language":"EN"}` (a display name, not the uid), `{"parent":"<path of the new parent folder>"}` or `"index"`.
+- **Move an element:** `PATCH …/pages/{uid}/move` with `{"parent":"<folder path>","index":n}` (use `root` for the store root) → `200`
+  with the element and its new `location`. **`parent` is the path of the folder within the store, not its uid:** `/blog/2026` or `blog/2026`
+  for the folder `2026` inside `blog`; the bare uid `2026` answers `404` "segment '2026' not found" (it only works for a folder directly under the root, where path and uid are the same). The spec offers the same operation for page references, scripts, the four template types and schemas; run here for pages and media only.
+- **Delete:** `DELETE` on an empty folder → `204`; on a folder with content → **`409` "use recursive=true"**; add `?recursive=true` to delete the
+  content with it. Check what is inside first: this deletes pages and media. The spec has a second switch, `ignoreReferences` (default `false`):
+  elements that are still referenced block the deletion, and `ignoreReferences=true` deletes them anyway and leaves dangling references (in the spec, not run here).
 
 ## Pagination
 
@@ -448,6 +484,7 @@ Actions: `copy`, `release`. Options for release:
   SiteArchitect or in Template Development in ContentCreator; each client has a dedicated step for it. Do not look for an endpoint: write down what
   the snippet should contain (name, template, field values), say that you did not create it, and hand it over.
 - Template store content cannot be released (see *Actions Pattern*).
+- **Media folders on the `0.0.25-beta` module**: no create, no move, and an upload always lands in the media root (see *Media*). Say so up front when a brief asks for a folder structure; sorting media into folders is a step in the client. On 5.2.261313 the folders and `…/move` exist (see *Folders and moving elements*).
 <!-- interim:table-templates -->
 - **Table templates, database tables, field-to-column mappings and data sources** cannot be created
   over REST, and a table template's GOM, rules and channel cannot be read or written

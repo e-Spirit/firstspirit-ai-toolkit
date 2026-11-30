@@ -24,7 +24,8 @@ The extracted `fs-cli/lib/` contains only `fsdevtools-cli-<VERSION>.jar`. The
 classpath is `lib/*`, so **adding a jar to `lib/` is how you supply the API**
 (next step).
 
-> Verified with **fsdevtools 4.8.9** (2026-08). The tool's own "Build for
+> Verified with **fsdevtools 4.8.9** (2026-08) and **5.0.0** (2026-11-30, `[observed]`:
+> `help`, a `projectproperty:LANGUAGES` export, `download`). The tool's own "Build for
 > FirstSpirit version" line (e.g. `5.2.231105`) is the version it was compiled
 > against, **not** the version you must connect to — the Access API jar governs
 > that.
@@ -41,6 +42,27 @@ api jar (fs-isolated-runtime) into the fs-cli lib folder?
 
 Put a FirstSpirit Access API jar into `fs-cli/lib/`:
 
+- **Easiest, with fs-cli 5.0.0 or newer: let fs-cli fetch it from the server.**
+  The server offers its own `fs-isolated-runtime.jar`, and the `download` command
+  saves the one that matches that server as
+  `lib/fs-isolated-runtime-<server version>.jar`, so there is no "which jar do I
+  need" question. It needs `curl`, not `JAVA_HOME`. `[observed]` fs-cli 5.0.0 against
+  a 5.2.261313 Cloud development server, 2026-11-30; the fs-cli README describes the
+  same behaviour:
+
+  ```bash
+  # credentials from the environment, not from arguments: arguments show up in the process list
+  fsurl=https://<host> fsuser=<user> fspwd=<password> fs-cli/bin/fs-cli.sh download
+  fs-cli/bin/fs-cli.sh download <url> <user> <password> --force   # same, as arguments; --force downloads again
+  ```
+
+  Observed: a second run prints "already up to date" and downloads nothing; with a
+  wrong password the command stops with "Authentication failed" and leaves `lib/`
+  as it was; a jar of a different version replaces the old one (the README says
+  every other `fs-isolated-runtime*.jar` in `lib/` is replaced). The command
+  appears in the help of fs-cli 5.0.0; on an older fs-cli use one of the routes
+  below. The result is the **runtime** jar, so the open question about
+  `fs-isolated-client` below does not arise.
 - **Canonical:** `fs-isolated-runtime.jar` for the target server version. On a
   self-hosted server it lives under the server's `data/fslib/`; it is also a
   published Maven artifact (`de.espirit.firstspirit:fs-isolated-runtime`). On a

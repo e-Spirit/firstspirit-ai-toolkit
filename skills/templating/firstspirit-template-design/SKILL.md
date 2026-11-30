@@ -3,9 +3,9 @@ name: firstspirit-template-design
 description: >-
   Design principles and review guidance for FirstSpirit templates. Use whenever creating, reviewing, fixing or auditing FirstSpirit templates and their output channels: page, section, format and link templates, input components and forms (GOM), CMS tags and output, headless and CaaS, content modelling, naming, reuse, editorial usability (editorId so editors can select a section, edit text in place and crop a picture in the ContentCreator preview; snippets so lists show content, not the template name; a preview image so editors pick the right template), localisation, cutting HTML into templates. Trigger it for any template task, also a channel handed over to correct — e.g. "build a section template", "review this template", "which input component should I use", "turn this HTML into FirstSpirit templates", "editors cannot select the section or crop the picture", "the catalog shows every entry under the template name", "editors pick the wrong template". Pair with firstspirit-technical-tone-of-voice for prose.
 metadata:
-  source-commit: "f1ac89f"
-  published: "2026-11-04"
-  toolkit-version: "0.8.1"
+  source-commit: "6c79583"
+  published: "2026-11-30"
+  toolkit-version: "0.9.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -161,9 +161,11 @@ Good looks like: editor-facing languages and content language-dependence are dec
 
 Give every output of a variable that can be empty a default (`$CMS_VALUE(var, default:"")$`) unless an `$CMS_IF$` around it handles the empty case; an element that carries `editorId` gets a substitute such as `&nbsp;` instead, or ContentCreator draws no frame (`firstspirit-contentcreator-extensions`, `editing-in-the-preview.md`). Set `editorId` on every HTML output channel unless the project says otherwise: on the outer element of each section, on text fields with the component's name (`editorName:"st_headline"`, inline editing), and on every picture reference with its resolution; where no element exists, leave a comment that says so, and let the developer decide between a preview-only element and no inline editing. Other component types are edited inline only when the developer specifies it. Render with line breaks and indentation; remove unwanted blank lines with `$CMS_TRIM$`, not by collapsing the output (practice, `[verify]`; details in `references/output-conventions.md`).
 
+One syntax rule belongs in the same check because it breaks the whole page: the template language has **no ternary operator**. `cond ? a : b`, which code generated from JSP, Twig or JavaScript brings in, stops the parser at the `?` and the page prints the template's tags as text; the inline form is `if(cond, a, b)` (`firstspirit-templating-reference`, `templates/variables-conditionals.md`). Search a handed-over channel for ` ? ` before reviewing anything else.
+
 Three further defaults keep the output clean. Where a template has nothing to render in a channel, say so with `#global.stopGenerate` instead of leaving an empty channel source; an empty channel reads as unfinished, a stop reads as a decision. Output a rich-text field that allows lists through `.normalize` (`firstspirit-templating-reference`, DOM output), or an editor's list arrives wrapped in a paragraph. And tick each format template's *Section* box (Properties tab) when its HTML is a block and leave it clear for inline formats (`firstspirit-templating-reference`, `templates/template-properties.md`); a block heading left as an inline format ends up inside a paragraph with nothing to catch it.
 
-Good looks like: no bare `$CMS_VALUE$` on a nullable field outside a condition, an `editorId` on each section, text field and picture or a comment saying why it is missing, a deliberate choice for any other inline editing, a stop on every channel a template does not serve, normalised DOM output, formats whose conversion matches their HTML, and output that is readable in the preview.
+Good looks like: no `? :` ternary in any channel (`if(cond, a, b)` instead), no bare `$CMS_VALUE$` on a nullable field outside a condition, an `editorId` on each section, text field and picture or a comment saying why it is missing, a deliberate choice for any other inline editing, a stop on every channel a template does not serve, normalised DOM output, formats whose conversion matches their HTML, and output that is readable in the preview.
 
 ### 16. Give every editor-facing template a snippet, and a preview image where the editor chooses among variants
 

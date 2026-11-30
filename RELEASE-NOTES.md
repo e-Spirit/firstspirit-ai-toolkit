@@ -1,5 +1,39 @@
 # Release Notes
 
+## 0.9.0 — 2026-11-30
+
+Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):
+
+- `firstspirit-api-reference` @ 6c79583 (beta)
+- `firstspirit-templating-reference` @ 6c79583 (beta)
+- `firstspirit-scripting` @ 6c79583 (beta)
+- `firstspirit-rest-api` @ 6c79583 (beta)
+- `firstspirit-external-sync-export` @ 6c79583 (beta)
+- `firstspirit-operations` @ 6c79583 (beta)
+- `firstspirit-contentcreator-extensions` @ 6c79583 (beta)
+- `firstspirit-template-design` @ 6c79583 (beta)
+- `firstspirit-cloud` @ 6c79583 (beta)
+- `firstspirit-headless` @ 6c79583 (beta)
+- `firstspirit-module-development` @ 6c79583 (beta)
+- `firstspirit-ai-suite` @ 6c79583 (beta)
+- `firstspirit-smartsearch` @ 6c79583 (beta)
+- `firstspirit-collaboration` @ 6c79583 (beta)
+- `firstspirit-technical-product-knowledge` @ 6c79583 (beta)
+- `firstspirit-technical-tone-of-voice` @ 6c79583 (beta)
+- `firstspirit-workflow-development` @ 6c79583 (beta)
+- `firstspirit-installation` @ 6c79583 (beta)
+- `firstspirit-configuration` @ 6c79583 (beta)
+- `firstspirit-caastomize` @ 6c79583 (beta)
+
+Changes:
+
+- `firstspirit-rest-api`: covers the REST module of FirstSpirit 2026.13. Folders can be created, moved and deleted (`DELETE` on a non-empty folder answers 409 and needs `recursive=true`). Elements are moved with `PATCH …/move`; `parent` is the path of the target folder, not its uid. Inline links in rich text use the anchor dialect (`data-link-template` or `data-link-index`; an anchor with neither is rejected with 400). Rich text can be validated before it is written, the editor configuration can be read and changed (`…/gom/editors/{editor}`), and the format template settings can be set. The OpenAPI document is documented at `/rest/v3/api-docs`. The earlier statement that a PATCH with inline links answers 500 is scoped to the old module version. Media are created in the root and then moved. New: the client script `scripts/fs-rest.sh` (one call per line, connection from a file) and a setup section that leads with it; the raw curl form stays as the fallback. Restructuring a form that already has content in place is described with what was observed.
+- `firstspirit-external-sync-export`: `fs-cli download` fetches the Access API jar that matches the server (fs-cli 5.0.0); setup reference and description updated.
+- `firstspirit-configuration`: the permissions reference gains a checklist for projects created for a group (workshops, hackathons) and for projects imported with `--permissionMode NONE`, both from observed runs; the overview points at it.
+- `firstspirit-template-design` and `firstspirit-templating-reference`: the template language has no ternary operator (`cond ? a : b` stops the parser; the inline form is `if(cond, a, b)`); added to the review checklist and to the variables and conditionals reference.
+- The other skills are restamped with the new source commit; their content is unchanged.
+
+
 ## 0.8.1 — 2026-11-04
 
 Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):
