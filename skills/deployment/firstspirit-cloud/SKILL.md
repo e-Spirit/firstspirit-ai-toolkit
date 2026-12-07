@@ -14,9 +14,9 @@ description: >-
   "set up SSO", "when are the patch days", "is my content backed up", "go-live
   checklist".
 metadata:
-  source-commit: "6c79583"
-  published: "2026-11-30"
-  toolkit-version: "0.9.0"
+  source-commit: "fb4dffe"
+  published: "2026-12-07"
+  toolkit-version: "0.10.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

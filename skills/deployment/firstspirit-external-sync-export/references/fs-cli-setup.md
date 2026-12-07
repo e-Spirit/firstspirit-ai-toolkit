@@ -46,7 +46,10 @@ Put a FirstSpirit Access API jar into `fs-cli/lib/`:
   The server offers its own `fs-isolated-runtime.jar`, and the `download` command
   saves the one that matches that server as
   `lib/fs-isolated-runtime-<server version>.jar`, so there is no "which jar do I
-  need" question. It needs `curl`, not `JAVA_HOME`. `[observed]` fs-cli 5.0.0 against
+  need" question. It needs `curl`, not `JAVA_HOME`, and a server on FirstSpirit
+  2026.11 or newer; on Windows the command is `fs-cli.cmd download`. A jar of the
+  server's version is not downloaded again, a different version is replaced and
+  `--force` downloads in any case `[odfs]` (release notes of FirstSpirit 2026.13). `[observed]` fs-cli 5.0.0 against
   a 5.2.261313 Cloud development server, 2026-11-30; the fs-cli README describes the
   same behaviour:
 

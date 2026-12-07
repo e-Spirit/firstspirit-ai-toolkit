@@ -142,6 +142,10 @@ default**. Before using it in an **existing project**, save once each schema tha
 language-dependent release; FirstSpirit logs an error if the database column it needs is missing,
 so that nothing is released wrongly. [odfs]
 
+**Rules.** From FirstSpirit 2026.13 a language-dependent release validates the rules only for the languages
+being released. Before that version the rules of all project languages were validated, including the
+languages not being released. [odfs] (release notes of FirstSpirit 2026.13)
+
 **Limits.** [odfs]
 - Only **language-dependent media** release per language. Changing a language-independent medium in
   one language puts the new version into **every** language at the next generation.

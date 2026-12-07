@@ -321,6 +321,7 @@ dump); the right-hand column is the real approach.
 | `import de.espirit.firstspirit.access.Group` | Wrong package — `Group` lives in **`de.espirit.firstspirit.access.project`**. |
 | `project.getClassLoader()` / `project.getVersion()` | Neither method exists on `Project`. |
 | `context.requireSpecialist(OpenElementDataFormDialogOperation.TYPE)` — as written on the ODFS "Working With Store Elements" page | **Wrong class and wrong acquisition.** The class is `OpenElementDataFormOperation` (no "Dialog"), and operations are not specialists — get them via `OperationAgent`: `context.requireSpecialist(OperationAgent.TYPE).getOperation(OpenElementDataFormOperation.TYPE)`. Verified on the API jar. And check the `perform` parameter type — see [Opening an element's form](#opening-an-elements-form--check-the-perform-parameter-type-first). |
+| `page.getBody("name")` | No such method: a content area is read with **`page.getBodyByName(String)`** `[jar]` (5.2.261011). |
 | `picture.getThumbnail()` | Does not exist — **`getPreviewImage()`** (`getPreview()` is deprecated since 5.0). And `Picture` has no `getResolution()`: `getPictureResolution(Resolution)` → `PictureResolution`. |
 
 > Note: a clean static API check does **not** guarantee these are

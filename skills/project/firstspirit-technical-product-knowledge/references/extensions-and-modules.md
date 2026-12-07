@@ -217,7 +217,7 @@ real catalogue — **content-led commerce without a parallel product database**.
 Documented connectors: SAP Commerce Cloud, SAP Commerce Cloud (Headless),
 Salesforce; reference connectors on GitHub (`e-Spirit/fcecom-*`).
 - **Depth:** module, Bridge, Frontend API and the reference implementations →
-  the Connect for Commerce documentation.
+  `firstspirit-connect-for-commerce`.
 
 ### Multisite Management — ContentTransport & Corporate Content
 Cross-project content movement. Per the CorporateContent developer doc,

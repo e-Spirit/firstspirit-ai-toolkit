@@ -123,6 +123,7 @@ matters: test the same prompts on the candidate model before rolling out to edit
 | `NoSuchElementException` when the default connector is requested | No plugin chosen in *FirstSpirit AI Configuration* `[core]` | *Plugins* selection |
 | `getConnector("…")` throws `NoSuchElementException` | Wrong plugin name; it expects the plugin's public component name `[javadoc]` | Module list › component names |
 | Azure endpoint answers 401 | Header not `api-key`, or wrong deployment URL `[verify]` | *API Key Request Header* |
+| An Azure OpenAI endpoint configured with a full deployment path is not used | A bug fixed in FirstSpirit 2026.13 `[odfs]` (release notes of FirstSpirit 2026.13) | Server version |
 | No speech bubble in a text field | Feature *Report: Content Assistant* not granted to the user's group (server or project); section switched off; no operation tagged `ContentAssistant` | Feature configuration; the section's off switch; tags |
 | Analyze Assistant icon missing | `FirstSpirit-AIAnalyze-ProjectApp` not added | Project components |
 | Analyze Assistant fails on a page | Content projection with several datasets (unsupported) | Page content |

@@ -14,9 +14,9 @@ description: >-
   pre-release: check the module version first. For reading CaaS, toJson and frontend
   authentication use firstspirit-headless.
 metadata:
-  source-commit: "6c79583"
-  published: "2026-11-30"
-  toolkit-version: "0.9.0"
+  source-commit: "fb4dffe"
+  published: "2026-12-07"
+  toolkit-version: "0.10.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

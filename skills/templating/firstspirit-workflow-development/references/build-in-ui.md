@@ -33,6 +33,7 @@ context.doTransition("done");
 
 - `RequestOperation` and the kinds WARN, INFO, QUESTION, ERROR are from the ODFS Messages page; the examples there call `addOk()` before `perform` `[odfs]`. ContentCreator shows WARN and INFO alike `[odfs]`.
 - `doTransition(String)` takes the transition's reference name; a transition without a name gets one generated as `"->"` plus the name of its target state (e.g. `"->Start"`), and that generated name can be passed `[odfs]` (ODFS *Using scripts*).
+- **Before you hand over a script of an automatic activity, check three things.** Every path through the script ends in a `doTransition`: a question with two answers needs a transition for each, also for "No" or cancel (a failure transition back to the previous state is the usual choice). Each name the script passes exists as a transition leaving that activity. Each of those transitions is permitted for the people who will run the workflow, not only for administrators (fixed rights: `workflow-model.md`; reading sources, targets and rights of every transition from a script: `build-by-script.md`). A path that ends without a transition was reported to surface in ContentCreator as a server error on the call `[verify]`.
 - The script has not been run in a client yet `[verify]`. The other facts about script contexts are in `firstspirit-scripting`.
 
 ## Display logic

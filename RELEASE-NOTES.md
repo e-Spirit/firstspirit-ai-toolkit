@@ -1,5 +1,40 @@
 # Release Notes
 
+## 0.10.0 — 2026-12-07
+
+Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):
+
+- `firstspirit-api-reference` @ fb4dffe (beta)
+- `firstspirit-templating-reference` @ fb4dffe (beta)
+- `firstspirit-scripting` @ fb4dffe (beta)
+- `firstspirit-rest-api` @ fb4dffe (beta)
+- `firstspirit-external-sync-export` @ fb4dffe (beta)
+- `firstspirit-operations` @ fb4dffe (beta)
+- `firstspirit-contentcreator-extensions` @ fb4dffe (beta)
+- `firstspirit-template-design` @ fb4dffe (beta)
+- `firstspirit-cloud` @ fb4dffe (beta)
+- `firstspirit-headless` @ fb4dffe (beta)
+- `firstspirit-module-development` @ fb4dffe (beta)
+- `firstspirit-ai-suite` @ fb4dffe (beta)
+- `firstspirit-smartsearch` @ fb4dffe (beta)
+- `firstspirit-collaboration` @ fb4dffe (beta)
+- `firstspirit-technical-product-knowledge` @ fb4dffe (beta)
+- `firstspirit-technical-tone-of-voice` @ fb4dffe (beta)
+- `firstspirit-workflow-development` @ fb4dffe (beta)
+- `firstspirit-installation` @ fb4dffe (beta)
+- `firstspirit-configuration` @ fb4dffe (beta)
+- `firstspirit-caastomize` @ fb4dffe (beta)
+- `firstspirit-connect-for-commerce` @ fb4dffe (beta)
+
+Changes:
+
+- **New: `firstspirit-connect-for-commerce`** (beta). FirstSpirit Connect for Commerce: shop-driven and FirstSpirit-driven pages, the module and its project configuration, the Bridge API and building a Bridge on `fcecom-bridge-commons`, the Frontend API (backend, client, preview and release, ShareView), the public reference implementations and what to take from each, error codes and symptoms. Written from the public documentation (26.4.0, Frontend API 1.9.0) and the public repositories; nothing in it was run against a live system. Pointers to it from other skills are real links now.
+- **FirstSpirit 2026.13** (release notes) worked into seven skills. `firstspirit-external-sync-export`: `fs-cli download` needs server 2026.11 or later, the changed `-rf` behaviour, the order of FS_INDEX entries in an export. `firstspirit-installation`: a section of changes to check when updating (reserved URL paths and their maximum age, the user name attribute with OIDC, embedded Tomcat, bundled Java), MicroApps connecting through sockets. `firstspirit-cloud`: the OIDC user name attribute. `firstspirit-workflow-development`: rules during a server-side release. `firstspirit-ai-suite`: the Content Assistant on the whole page, the Azure deployment path. `firstspirit-module-development`: the Gradle plugin fix for gadgets. `firstspirit-technical-product-knowledge`: current version.
+- **Module release notes** worked in. `firstspirit-installation`: CaaS Platform 21.5.0 to 21.9.0 (MongoDB version, external secrets, Gateway API, JSON logging), CaaS Connect up to 3.105.8, Navigation Service 5.2.23, BasicWorkflows 1.6.3 (the AI review is no longer beta). `firstspirit-smartsearch`: SmartSearch 5.14 (Solr version required, the request size limit and its 413, DOMTABLE content), SmartSearch Connect 1.15.3. `firstspirit-headless`: CaaS query parameters bound to variables, the changed answer to an invalid `notify_when`, the server ping.
+- **From field feedback**, each item checked against the runtime jar before it went in. `firstspirit-api-reference`: three structural writes that have no REST route (move a child, display name and visibility of a navigation folder, allow a section template in a page template body). `firstspirit-scripting`: `Page.getBody(String)` does not exist, `getBodyByName(String)` does. `firstspirit-workflow-development`: a hand-over check for automatic activity scripts (every branch ends in a transition, the transition is permitted for the intended group). `firstspirit-contentcreator-extensions`: what the body of a script run over REST contains.
+- All other skills are restamped without content changes.
+
+
 ## 0.9.0 — 2026-11-30
 
 Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):

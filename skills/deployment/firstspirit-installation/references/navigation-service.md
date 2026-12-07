@@ -1,6 +1,6 @@
 # Navigation Service
 
-Sources `[odfs]`, read 2026-10-13: *Navigation Service: Module Documentation* (5.2.21, 14.07.2026); *Navigation Service documentation* of the endpoint (1.18.13, 15.09.2026; introduction, restrictions, authentication, module chapter).
+Sources `[odfs]`, read 2026-10-13: *Navigation Service: Module Documentation* (5.2.21, 14.07.2026; module release notes to 5.2.23, 25.11.2026, read 2026-12-07: one fix, a `StackOverflowError` for example in the schedule task *Navigation Preview Generation* after a project's connection was disconnected, nothing to do on update); *Navigation Service documentation* of the endpoint (1.18.13, 15.09.2026; introduction, restrictions, authentication, module chapter).
 Using the endpoint from a front end: `firstspirit-headless`.
 
 ## Cloud or on-prem

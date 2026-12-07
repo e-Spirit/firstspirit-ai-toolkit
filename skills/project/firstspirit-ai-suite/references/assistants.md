@@ -25,6 +25,9 @@ The tag names come from the older docs (`docs.e-spirit.com/contentcreator/ai-pow
   forward through generations, stop, regenerate, open *Edit operation* (admins).
   Changing the text, switching the language or opening another element **re-runs** the
   operation until the editor accepts or rejects.
+- **Whole page (from FirstSpirit 2026.13):** the assistant can be applied to an entire page. The suggestions
+  for the page and all its sections appear together in a comparison dialog, where ContentCreator validates
+  each entry against the rules of its template, nested content included `[odfs]` (release notes of FirstSpirit 2026.13).
 - **Per-section off switch:** stored on the element and kept across views and languages.
 - **Report panel:** a free chat with the model. The result is dragged into fields; dropping
   into the preview needs a drop editor in the project configuration.

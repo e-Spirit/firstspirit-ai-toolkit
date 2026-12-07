@@ -9,7 +9,7 @@ spend at most one.
 
 `POST /rest/v1/projects/{id}/scripts/{name}/execute` runs a script in the REST server
 context. A **BeanShell parse or compile error comes back in the response body**; a clean run
-answers with an empty body. So it cheaply separates "my syntax is broken" from "my API call is
+answers 2xx with the script's log records, an empty body when it logs nothing (`firstspirit-rest-api`). So it cheaply separates "my syntax is broken" from "my API call is
 wrong". Its limit: the REST context is a project script context with **no `getElement()`**,
 so any line that touches the current element fails there even when the script is correct in
 ContentCreator. Details, the request shape and the `type: MENU` caveat when creating scripts

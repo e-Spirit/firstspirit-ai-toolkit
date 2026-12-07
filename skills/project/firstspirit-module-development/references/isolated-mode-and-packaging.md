@@ -121,6 +121,9 @@ API usage.)
   archetype (below) shipped **6.5.2** when last used `[observed]` 2026-10, and the CI pipeline
   resolves against a fixed Artifactory, so bumping the plugin means confirming the new version
   is available there.
+- **Gadget components and runtime jars from 2025.13:** the plugin was adjusted so that gadget components build
+  again with current runtime jars `[odfs]` (release notes of FirstSpirit 2026.13; the notes name no plugin version, so
+  take the newest one when such a build fails).
 - **A JDK rollout drives the whole toolchain.** The constraint also runs backwards: an
   older plugin cannot run on a newer Gradle at all (plugin 6.5.2 failed on Gradle 9
   `[observed]`; the exact plugin version where Gradle 9 support starts is `[verify]`). Each

@@ -78,6 +78,12 @@ element.revert(revision, recursive, ignoreRevertTypes);   // roll back to a Revi
 Field and property changes are **local** until `save()`. Structural PageStore operations
 (`createPage`, `createPageFolder`, `createSection`, `moveChild`, `delete()`, restore) take effect on the server
 immediately `[observed]`.
+Three structural writes that are easy to guess wrong:
+
+- **Reorder children** (sections in a body, for example): `parent.moveChild(child, index)`; `IDProvider.moveChild(IDProvider)` and `moveChild(IDProvider, int)` throw `LockException` and `ElementMovedException` `[jar]` (5.2.261011). `appendChildBefore` is for adding, not for moving a child the parent already has.
+- **Menu label and visibility of a Site Store folder:** `folder.setDisplayName(language, "…")` is `IDProvider.setDisplayName(Language, String)` `[jar]`; hiding it in the navigation is `pageRefFolder.getFolderLangSpec(language).setVisible(false)`, `FolderLangSpec.setVisible(boolean)` `[jar]` (both jars), followed by `save()`.
+- **Allow a section template in a content area:** `pageTemplate.createAllowed(bodyName, sectionTemplate)` returns an `Allowed`; the signature is `createAllowed(String, Template)` `[jar]` (both jars); then `save()`. The REST route for the same list is in `firstspirit-rest-api`.
+
 The trailing boolean on `setLock`/`save` controls **recursion**: **pages are
 typically locked and saved recursively** (`true`), most other elements
 non-recursively (`false`). Don't pre-check the lock — attempt it and catch

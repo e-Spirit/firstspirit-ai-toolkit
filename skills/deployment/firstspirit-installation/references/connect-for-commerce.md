@@ -1,7 +1,7 @@
 # Connect for Commerce
 
 Sources `[odfs]`, read 2026-10-13: *Guide for server administrators* 26.4.0 (20.08.2026); *Installation guide* (project setup) 26.4.0; the *Troubleshooting* page.
-The Connect for Commerce module documentation has the same installation in detail, with its own troubleshooting page. This page is the order and the points that cross other modules.
+`firstspirit-connect-for-commerce` has the same installation with `[core]` readings (`firstspirit-connect-for-commerce/references/firstspirit-module-and-project.md`) and its own `troubleshooting.md`; it is the detail. This page is the order and the points that cross other modules.
 
 ## Requirements and modules `[odfs]`
 

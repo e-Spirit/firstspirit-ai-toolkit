@@ -134,7 +134,7 @@ keyed by **table** name, so a table shared by several data sources appears once.
 | Option | Effect |
 |---|---|
 | `-sd`, `--syncDir <dir>` | target directory (default: current dir) |
-| `-rf`, `--resultFile <file>` | JSON result path (default `lastCommandResult.json`). *[observed]* On fs-cli 4.8.9 an `export` run with `-rf` exited 0 but wrote **no** result file — don't build automation on it; parse the `== SUMMARY ==` block and the exit code instead |
+| `-rf`, `--resultFile <file>` | JSON result path (default `lastCommandResult.json`). *[observed]* On fs-cli 4.8.9 an `export` run with `-rf` exited 0 but wrote **no** result file — don't build automation on it; parse the `== SUMMARY ==` block and the exit code instead. The release notes of FirstSpirit 2026.13 name fixes for what broke with fs-cli 4.8.9 (examples in the help, option validation, custom commands found again) and one breaking change: custom commands that use Jackson annotations no longer get a result file `[odfs]`; whether `export` writes one again was not re-run |
 | `--useReleaseState` | export the released state instead of the current (work) state |
 | `--keepObsoleteFiles` | keep files for elements no longer exported (default: delete them) |
 | `--excludeChildElements` | export the named elements without their children |
@@ -194,6 +194,12 @@ long timeout), not in a 2-minute foreground window. Exit code `0` = success.
 *Benign warnings:* `WARN Error parsing export files in directory '/…' - content
 files not found` during a run into an **empty/partial** target is fs-cli reading
 the destination before writing — not an error.
+
+## FS_INDEX order from FirstSpirit 2026.13
+
+From FirstSpirit 2026.13 the dataset order of the elements within an `FS_INDEX`, with the metadata it needs, travels with
+External Synchronization and Content Transport and is adopted in the target project `[odfs]` (release notes of FirstSpirit 2026.13).
+With an older server on either side, compare the order of such lists after an import.
 
 ## The pipeline alternative (pointer)
 
