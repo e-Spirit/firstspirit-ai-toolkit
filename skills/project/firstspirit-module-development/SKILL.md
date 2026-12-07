@@ -14,7 +14,7 @@ description: >-
   "ValueService for a rule", "reject an upload", "run code when a page is saved",
   "connect from my IDE". Object model: firstspirit-api-reference.
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

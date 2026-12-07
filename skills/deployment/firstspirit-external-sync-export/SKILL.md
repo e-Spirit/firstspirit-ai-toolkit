@@ -3,7 +3,7 @@ name: firstspirit-external-sync-export
 description: >-
   Run the FirstSpirit Command Line Interface (fs-cli / FSDevTools / fsdevtools) against a server: export a project (stores, project properties) to an external-sync directory on disk, or import a sync directory back. Use it to keep a project in git, work on its source outside the server, move a project to another server, or build a git pipeline on a self-hosted or local server. Covers installing fsdevtools, the version-matched Access API jar (fs-isolated-runtime, fetched with fs-cli download), the JRE --add-opens flags, connection modes (HTTP / HTTPS / SOCKET; Cloud: HTTPS 443, Keycloak SSO), authenticating without exposing a password, the export command (store identifiers, projectproperty, path:, entities:, schema:, --useReleaseState, --keepObsoleteFiles), the import command (--layerMapping, --import-comment, --permissionMode) and a failure→fix table. Triggers on "external sync", "FSDevTools", "fs-cli", "export a FirstSpirit project to disk", "fs-cli import", "layer mapping".
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

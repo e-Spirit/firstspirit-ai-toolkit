@@ -14,7 +14,7 @@ description: >-
   headless), and on-prem operations (ZooKeeper, Solr, application.yml, LDAP/OIDC, SSL,
   5.11 systemd, updates). Not for licensing positioning.
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

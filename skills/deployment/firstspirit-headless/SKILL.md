@@ -14,7 +14,7 @@ description: >-
   click-to-edit with TPP_SNAP", "how does a frontend authenticate to CaaS", "fetchByFilter", "fsxa-api remotes". Template
   structure for headless: firstspirit-template-design.
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

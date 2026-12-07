@@ -14,7 +14,7 @@ description: >-
   firstspirit-api-reference (broker, IDProvider) and firstspirit-scripting or
   firstspirit-module-development (running the code).
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

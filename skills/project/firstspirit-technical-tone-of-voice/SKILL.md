@@ -13,7 +13,7 @@ description: >-
   templates, the Access API, CaaS, FSM modules) at the reader's depth. Use it even
   when the request does not say "tone of voice". Not for marketing or brand copy.
 metadata:
-  source-commit: "fb4dffe"
+  source-commit: "f887838"
   published: "2026-12-07"
   toolkit-version: "0.10.0"
 ---

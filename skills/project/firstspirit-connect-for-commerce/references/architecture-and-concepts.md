@@ -50,8 +50,11 @@ the storefront.** FirstSpirit maintains the CFC module and the Frontend API; mai
 the **reference implementations** — reference project, Bridges, Frontend API backend,
 storefronts — is the **customer's** responsibility.
 
-**CFC is Cloud-only** (FAQ: "designed exclusively for operation in the Cloud"); there is
-no on-premises operation.
+**CFC is Cloud-only** `[odfs]`: the FAQ in the Documentation answers "Can Connect for Commerce
+be operated on-premises?" with "designed exclusively for operation in the Cloud" and "not
+possible to run … in an on-premises environment". The installation steps in
+[firstspirit-module-and-project.md](firstspirit-module-and-project.md) are the Server
+administrators manual's; on the Cloud they are carried out for you.
 
 For CaaS, CaaS Connect, the Navigation Service and OCM/TPP themselves see
 `firstspirit-headless`; this file covers only how CFC uses them.
