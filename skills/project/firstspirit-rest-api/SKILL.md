@@ -9,9 +9,9 @@ description: >
   write a client per request), error codes, what REST cannot do. Triggers on: any REST call to FirstSpirit, curl against /rest/v1/, form
   field PATCH, media upload, "run a script over REST", "401 although the credentials are right". Also table templates via a script.
 metadata:
-  source-commit: "6c79583"
-  published: "2026-11-30"
-  toolkit-version: "0.9.0"
+  source-commit: "fb4dffe"
+  published: "2026-12-07"
+  toolkit-version: "0.10.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

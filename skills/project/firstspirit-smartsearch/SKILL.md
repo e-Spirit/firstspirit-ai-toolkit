@@ -14,9 +14,9 @@ description: >-
   headless), and on-prem operations (ZooKeeper, Solr, application.yml, LDAP/OIDC, SSL,
   5.11 systemd, updates). Not for licensing positioning.
 metadata:
-  source-commit: "6c79583"
-  published: "2026-11-30"
-  toolkit-version: "0.9.0"
+  source-commit: "fb4dffe"
+  published: "2026-12-07"
+  toolkit-version: "0.10.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -33,7 +33,7 @@ shapes queries against that index, and answers them over REST. Three parts, one 
 | **SmartSearch Connect** | FirstSpirit module that writes released pages, datasets and media straight into the index | FirstSpirit developers and admins |
 
 Facts are from the product documentation `[odfs]` unless a line is tagged otherwise:
-SmartSearch 5.12.1 (release notes to 5.13.0), Connect 1.15.2, smartsearch.js 1.4.1 (sources in `## Sources`).
+SmartSearch 5.12.1 (release notes to 5.14.0), Connect 1.15.2 (release notes to 1.15.3), smartsearch.js 1.4.1 (sources in `## Sources`).
 
 ## The mental model (read this before answering)
 

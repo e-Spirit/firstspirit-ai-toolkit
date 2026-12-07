@@ -112,6 +112,18 @@ Administrators' documentation 2026.11 (German pages *FirstSpirit aktualisieren*,
 
 The **first start after an update takes longer**: web apps are rolled out again (by `version.txt`). Start order is by run level: core (40), global web apps (60, 80; the root web app up means limited use), project-local and remaining web apps (100, full use). After updating a module that other modules depend on through a **service**, restart those services by hand or they fail. A module that supplies data is unavailable to running processes (generations, clients) until they restart. Modules that connect to the server (for example partner modules) can break on update: ask the module's support first.
 
+## Changes to check when updating to 2026.13 `[odfs]`
+
+From the release notes of FirstSpirit 2026.13, read 2026-12-07.
+
+- **Reserved URL paths are cleaned up.** URLs generated without permanent storage (dataset routes in CaaS Connect, the URL display in ContentCreator, generations with `readOnlyRegistry=true`) reserve their paths in the URL registry. The server now removes reservations unused for more than 30 days, once a day and when a project is opened; stored URLs stay. `registry.reservedPaths.maxAge` in `fs-server.conf` sets the period in days (`0` switches the clean-up off, values below 2 become 2). A freed path can later go to another element.
+- **OIDC login.** `user.login` in `fs-oidc.conf` names the identity provider attribute that forms the FirstSpirit user name. With `preferred_username` (`user.login=${oidc:preferred_username}`) the identity provider must make sure users cannot change that value themselves; not every provider does by default. Review an existing configuration.
+- **Server key figures** (for example through `AdminService#getServerInfo`) are reserved for server administrators; monitoring that reads them with another user needs a look after the update.
+- **Execution restrictions** of the server now also apply in the embedded Tomcat. The embedded Tomcat is at 11.0.27 and stays for tests only.
+- **BerkeleyUtil** (`bin/BerkeleyUtil.jar`) needs Java 21 or later.
+- **Module update:** a class-loading problem in another module that uses the same resources as the updated one is fixed.
+- **Bundled Java:** SiteArchitect and ServerManager 25.0.5.1+2, the Launcher's JRE 21.0.13.1+2.
+
 ## Uninstalling
 
 Remove the system service (`~FS/bin/fs-server remove`, needs administrator rights), optionally remove the system user and group, delete the installation directory.

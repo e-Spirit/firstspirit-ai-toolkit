@@ -66,7 +66,7 @@ Only media **referenced** in the project are processed.
 
 | Trigger | How | Effect |
 |---|---|---|
-| **Full generation** | Project job with the action *SmartSearch Connect push* | Sends every released element; **afterwards deletes every document it did not update**. Since 1.15.2 that cleanup no longer runs after failed transfers (earlier versions could delete documents), and since 1.14.12 temporary network errors are retried instead of aborting the job |
+| **Full generation** | Project job with the action *SmartSearch Connect push* | Sends every released element; **afterwards deletes every document it did not update**. Since 1.15.2 that cleanup no longer runs after failed transfers (earlier versions could delete documents), since 1.15.3 also not when collecting or rendering content fails or is cancelled (the schedule is then marked as failed and the log names the reasons), and since 1.14.12 temporary network errors are retried instead of aborting the job |
 | **Partial generation** | Add a script action **after** the generation action: `#! executable-class` then `com.espirit.smartsearch.initialdeployment.PushPreviousGenerationExecutable` (class confirmed in 1.15.2 `[core]`) | Pushes the released state of what the preceding generation produced |
 | **Eventing** | Automatic on release (create, change, delete) | Requires a workflow that also releases dependent objects (page → its page references), for example **BasicWorkflows** |
 

@@ -96,6 +96,9 @@ credentials (SSO), with automatic user creation on first login.
 - **Protocols:** **OIDC** (preferred) and **SAML**.
 - **SAML in Azure:** setup support **cannot be provided** for the SAML
   configuration in Azure. If the customer is Azure/Entra-based, plan for **OIDC**.
+- **User name attribute (OIDC):** the user name must come from an identity provider attribute that users
+  cannot change themselves, `preferred_username` in particular; FirstSpirit Cloud environments are already
+  configured this way `[odfs]` (release notes of FirstSpirit 2026.13). The self-hosted setting is in `firstspirit-installation`.
 - **MFA:** FirstSpirit itself **does not provide MFA** — you get it by connecting
   **your own IdP**, where the MFA step happens. If MFA is a requirement, an **IdP
   connection is mandatory**.

@@ -165,7 +165,7 @@ property of the collection, written with `PUT`/`PATCH` on the collection:
 - Variables are bound with **`$var`** in the stages and passed as
   **`?avars={"id":"<gid>.en_GB"}`** (JSON, URL-encoded). RESTHeart also
   accepts a default: `{ "$var": ["sort", { "_id": -1 }] }` (RESTHeart
-  documentation). A call without a required variable answers **400** `[core]`.
+  documentation). From CaaS Platform 21.8.0 a plain query parameter binds the same variable: `?id=<gid>.en_GB` `[odfs]` (release notes 21.8.0). A call without a required variable answers **400** `[core]`.
 - **Pagination is not automatic.** RESTHeart exposes `@page`, `@pagesize`,
   `@skip`, `@limit` as predefined variables; a pipeline pages itself with
   `{ "$skip": { "$var": "@skip" } }, { "$limit": { "$var": "@limit" } }` and
@@ -246,7 +246,10 @@ wss://<host>/<database>/<collection>/_streams/<stream-name>
 - Auth via `?securetoken=<token>` query param or `securetoken` cookie.
 - Events are Mongo change events:
   `{ "documentKey": {"_id": "..."}, "operationType": "insert|update|delete|replace" }`.
-- Client guidance: periodic ping + automatic reconnection.
+- Client guidance: periodic ping + automatic reconnection. From CaaS Platform 21.8.0 the REST API itself pings idle
+  change-stream WebSockets every 20 seconds `[odfs]` (release notes 21.8.0).
+- **Streams with `notify_when`** (from 21.8.0) deliver an event only to clients whose bound variable matches; a client
+  that binds none is refused with **400**. Bind it as a query parameter (`?tid=acme`) or with `avars` `[odfs]` (release notes 21.8.0).
 
 ---
 

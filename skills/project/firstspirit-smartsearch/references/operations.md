@@ -6,7 +6,7 @@ admin manual and migration guide 5.12.1, release notes, documentation chapter *L
 
 ## Requirements and install order
 
-- **Java 21, ZooKeeper 3.9, Solr 9.7 in cloud mode**, SmartSearch latest. ZooKeeper and Solr
+- **Java 21, ZooKeeper 3.9, Solr 9.7 in cloud mode** (from SmartSearch 5.14: **Solr 9.10.1**, see *Updates*), SmartSearch latest. ZooKeeper and Solr
   are not delivered; download them in these versions.
 - Install in this order: **ZooKeeper → Solr → SmartSearch**. Not as root; use a technical user.
 - Reference topology: two nodes, each with ZooKeeper, Solr and SmartSearch ("simple
@@ -193,6 +193,8 @@ haupia:
 
 | Target | What is special |
 |---|---|
+| **5.14** | **Solr 9.10.1 is required, 9.7 is no longer supported.** Order: SmartSearch on 5.10.0 or later first, then every Solr node to 9.10.1 with `SOLR_CONFIG_LIB_ENABLED=true` in `solr.in.sh`, then SmartSearch 5.14 (the migration guide has the steps). New optional property `haupia.max-request-size`: larger request bodies answer **413**. The Connect API version 2 now indexes the text of `CMS_INPUT_DOMTABLE` (in `content` and in a field of its own) |
+| **5.13.1** | The duplicate log file `spring.log` in the system temp directory is no longer written once `logback-spring.xml` is replaced by the one from the archive (a kept custom file needs the change the release notes give). Point monitoring that read `spring.log` at `logs/SmartSearch.log`. Optional JSON console output: `include: json-logging` below `spring.profiles` in `application.yml` |
 | **5.12** | OIDC opt-in; nothing changes for ZooKeeper/LDAP installations |
 | **5.11** | systemd unit, Tomcat, kebab-case SSL keys (above); no data migration |
 | **5.9 / 5.8** | Configuration Management API / Import-Export (`indexing.md`) |

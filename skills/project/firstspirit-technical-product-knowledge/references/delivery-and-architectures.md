@@ -94,7 +94,7 @@ FirstSpirit content ───┴──▶ shopper journey (content around the ca
 - Docs: `.../connect-for-commerce/` (+ `headless-storefront/`,
   `static-storefront/`, `headless-storefront/salesforce/`).
 - **Depth/module:** building with Connect for Commerce (module, Bridge API, Frontend
-  API, reference implementations) → the Connect for Commerce documentation. Product
+  API, reference implementations) → `firstspirit-connect-for-commerce`. Product
   overview: [extensions-and-modules.md](extensions-and-modules.md).
 
 ## External preview & on-page editing (OCM)

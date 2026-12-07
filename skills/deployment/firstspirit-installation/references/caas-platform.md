@@ -51,7 +51,7 @@ CaaS Connect replaced it in July 2020. The platform stays compatible and both mo
 
 ## Updating the platform: the MongoDB chain and the notices `[odfs]`
 
-*CaaS Platform release notes* (21.4.3, 05.10.2026), read 2026-10-13: about 290 entries, 71 update notices; the fixes are not summarised. Read every notice between your version and the target.
+*CaaS Platform release notes* (21.4.3, 05.10.2026, read 2026-10-13; 21.5.0 to 21.9.0, 01.12.2026, read 2026-12-07): about 290 entries, 71 update notices; the fixes are not summarised. Read every notice between your version and the target.
 
 **Do not skip the MongoDB steps.** A new MongoDB comes with a platform release that needs a minimum installed version, and the compatibility switch (`featureCompatibilityVersion`) is raised in a **later** release on purpose, so the update runs without downtime:
 
@@ -62,10 +62,15 @@ CaaS Connect replaced it in July 2020. The platform stays compatible and both mo
 | 19.6.0 (07.2024) | compat 7.0 | 19.2.0 or later |
 | 20.2.0 (01.2025) | 8.0 (compat still 7.0) | 20.1.0 or later |
 | 20.8.0 (03.2025) | compat 8.0 (triggers a replica-set reconfiguration) | 20.2.0 or later |
+| 21.9.0 (12.2026) | 9.0 (compat still 8.0, raised in a later release) | **20.8.0 or later**; the notes recommend 21.8.0 first. A downgrade means MongoDB back to the latest 8.0 patch, which 21.8.0 contains |
 
 Check that every application reading the platform copes with the MongoDB compatibility changes, and take a backup first.
 
 Notices that change an installation:
+- **21.8.0 (12.2026):** RESTHeart 9.17.1 and MongoDB 8.0.38. Aggregations and change streams now also bind **query parameters as variables** (`?category=news` like `?avars={"category":"news"}`). A change stream with `notify_when` delivers an event only to clients whose bound variable matches; **a client that does not bind the variable is refused with 400** (before, it received every event): make sure all clients of such streams bind it. The REST API pings idle change-stream WebSockets every 20 seconds, so a client-side `pingTimeout` can go. GraphQL arguments are not affected.
+- **21.7.0 (11.2026):** the Helm chart can take the passwords and keys of the `credentials` block from an external secret store through the External Secrets Operator (`externalSecrets.enabled: true`, `externalSecrets.key`); the default is unchanged.
+- **21.6.0 (10.2026):** first support for the Kubernetes Gateway API as an alternative to Ingress (needs kgateway; tuned for the vendor's SaaS, other clusters will likely need adjustments); pod anti-affinity across namespaces (`restApi.affinity.podAntiAffinityNamespaceSelector`, `mongo.affinity.…`, Kubernetes 1.22 or later); the metrics endpoints send the content type Prometheus 3 requires.
+- **21.5.0 (10.2026):** JSON logging of the REST API, one document per line (`restApi.jsonLogging: true`); plain text stays the default.
 - **21.0.0 (04.2026):** the Helm `values.yaml` was restructured and **legacy values are no longer supported**: RESTHeart settings now sit under `restApi.applicationConfig` in the flat `/plugin/property` form (page sizes, GraphQL limits, filter-operator blacklist, binary-upload switch and the others moved there), resources under `restApi.resources` and `mongo.resources`, service settings under `restApi.service` and `mongo.service`, image settings under `image`; the chart-name override and the built-in **cert-manager / Let's Encrypt integration were removed** (use `restApi.ingress.annotations` and `restApi.ingress.tls`). Migrate `custom-values.yaml` with the table in the notes before the upgrade.
 - **21.1.1 (04.2026):** restores defaults missing in 21.0.0 (with 21.0.x, documents over **2 MB are rejected with 400**). Go to 21.1.1 or later, not 21.0.x.
 - **20.15.0 (02.2026):** RESTHeart 9.1.1 reduced the default **CORS headers** to the minimum; re-check front-end CORS. GraphQL index creation is now `restApi.additionalConfigOverrides./createIndexesOnGqlApps/enabled`; the older `graphQLIndexInitializer` switch is obsolete.

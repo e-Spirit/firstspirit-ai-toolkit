@@ -59,4 +59,6 @@ Parameters (names from the page; the placeholder defaults do not suit every setu
 | `cxt.platform.management.persistence.persistenceFile` | path of the file that stores the MicroApp management settings; **without it the settings are not saved** |
 | `logging.file.name`, `logging.level.<package>` | log file and level; the status page shows log lines only when a file is set |
 
+**From FirstSpirit 2026.13** `[odfs]` (release notes of FirstSpirit 2026.13): the MicroApps connect to the FirstSpirit server by SOCKET by default and switch to HTTP when SOCKET is not possible; before, they used HTTP only. Mode, fall-back, the wait before SOCKET is tried again, encryption and compression are the MicroApp parameters `cxt.firstspirit.connection.*`. Where the MicroApps cannot reach the server's socket port (1088 by default), connecting can take up to 3 seconds longer: set `cxt.firstspirit.connection.mode=HTTP` there. Module versions supported with 2026.13: CXT Platform 8.0.17, Media DAP 2.0.7, PageRef DAP 2.0.7, Image Assistant 1.1.9, Analyze Assistant 2.0.7, Template Development MicroApp 1.0.9, Multisite Management 2.2.8, Collaboration 1.2.4.
+
 The status page tests each MicroApp with an empty context, which can log `UnsupportedContextException: Context is not supported`; that is expected. The management page is for server or project administrators.

@@ -11,7 +11,7 @@ release and delete dependencies into account. Source code is public on GitHub; e
 |---|---|
 | `basicworkflows-export-basic-release` | Release |
 | `basicworkflows-export-basic-delete` | Delete |
-| `basicworkflows-export-basic-release-with-ai-review` | Release with AI Review (since 1.6.0, Beta, needs an AI assistant suite subscription) |
+| `basicworkflows-export-basic-release-with-ai-review` | Release with AI Review (since 1.6.0; labelled beta up to 1.6.2, no longer from 1.6.3; needs an AI assistant suite subscription) |
 
 ## Requirements `[odfs]`
 
@@ -54,7 +54,7 @@ Manual steps that the release notes name:
 | 1.2.0 | Remove all release workflow artifacts, import the new package |
 | 1.1.2 | Remove all delete workflow artifacts, re-import |
 
-Newer than 1.6.2 is not covered. Whether an update re-imports workflows by itself, and what the project app does to
+1.6.3 names no manual step: it removes the beta label of the AI Content Review (release notes 1.6.3, read 2026-12-07). Newer than 1.6.3 is not covered. Whether an update re-imports workflows by itself, and what the project app does to
 workflows that exist in an older version, is `[verify]`.
 
 ## For the automation tools
