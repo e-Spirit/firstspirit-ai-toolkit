@@ -81,6 +81,12 @@ DELETE /projects/{id}/templates/page-templates/{uid}/bodies/{bodyName}  # 204, a
 
 The GET is in the smoke test (R12); the writes are not yet (`scripts/claim-coverage.md`).
 
+> **Create-time facts** `[observed]` 2026-12-14 (FirstSpirit 5.2.261216): `POST …/page-templates/` needs `name` as well as `uid` (without it the answer is
+> `400` "required field 'name' is missing"); format templates are created with `uid` alone. A **section or page template
+> gets one name for all languages** (`POST` takes `name`, and no resource renames it per language afterwards), so a
+> template named "Figure" reads "Figure" in German; format and link templates take `displayNames`, and the German
+> display name of a section or page template is set in the client.
+
 ### Format Template
 ```bash
 curl -s -K "$FS_CURLRC" \
@@ -88,8 +94,15 @@ curl -s -K "$FS_CURLRC" \
   -d '{"uid":"bold_format"}' \
   "$FS_REST_BASE_URL/projects/$FS_PROJECT_ID/templates/format-templates/"
 ```
+A format template is created with `uid` and `displayNames`; `PATCH …/format-templates/{uid}/settings {"display":"BLOCK"}`
+makes it a block format and reads back as `BLOCK` `[observed]` 2026-12-14 (FirstSpirit 5.2.261216).
 
 ### Link Template
+> **A link template built over REST lacks its properties:** the link text field, the drop target and the external
+> address field. The link then shows no text in the rich-text field and marked text is not taken over. They are
+> returned by `GET …/link-templates/{uid}` as `textEditorName`, `dropEditorName` and `externalUrlEditorName`; set
+> them in the client `[observed]` 2026-12-14 (FirstSpirit 5.2.261216); writing them over REST is not verified `[verify]`. Carry the visible text of the
+> link in a field of its own (such as `lt_text`): the stored anchor text is `FIRSTSPIRIT_LINK`.
 ```bash
 curl -s -K "$FS_CURLRC" \
   -X POST -H "Content-Type: application/json" \
@@ -363,6 +376,10 @@ curl -s -K "$FS_CURLRC" \
 ```
 
 ### Write Channel-Source
+
+An **empty body cannot be written**: `PUT …/channel-sources/{ts}` with no content answers `400` "request body is
+missing". A template that has nothing to say in a channel keeps the channel as created (or says so deliberately with
+`#global.stopGenerate`, see `firstspirit-template-design`) `[observed]` 2026-12-14 (FirstSpirit 5.2.261216).
 
 Template code goes in a **file**, never inline in `-d '…'`: a single apostrophe in the markup
 (`$CMS_VALUE(#nav.label)$'s`, a German quote) ends the shell string. Same rule as for JSON.

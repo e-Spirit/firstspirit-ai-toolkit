@@ -69,6 +69,11 @@ Seen identically in three production connector modules; interfaces `[jar]`-verif
   `ModuleAdminAgent.getProjectAppUsages(MODULE, APP)` (or a cached client service wrapping it)
   in `setUp` and register nothing when the app is absent, instead of failing later with a
   missing configuration.
+- **Say which build is installed.** The module list of a server shows the version and the file name, and a
+  `-SNAPSHOT` version says nothing about the commit. Let the build write commit and build time into a resource of the
+  jar and log it once when the component starts; the server log then answers "is my change installed" `[observed]`
+  2026-12-17. In a Gradle Kotlin build script, import `java.time` classes at the top of the file: inside the script
+  `java.` resolves to the `java` extension of the project.
 - **Write path.** lock → mutate → save → unlock in a nested try; the outer catch handles
   `LockException | ElementDeletedException` (`firstspirit-api-reference`, object model).
 

@@ -1,11 +1,11 @@
 ---
 name: firstspirit-scripting
 description: >-
-  Lookup reference for FirstSpirit scripting with BeanShell: the script types and their bound `context` objects (menu, context-menu, workflow, Content2/dataset, FS_BUTTON, template/generation, schedule, PermissionService), BeanShell essentials, logging and debugging, and the safe Access-API patterns (lock/save/unlock, iteration, store navigation, form data, transitions). Use whenever you write, review or debug a FirstSpirit script — e.g. "which context object do I get in a workflow script", "how do I lock and save an element in BeanShell", "how do I log from a script", "how do I read a form field", "call a script from a template with $CMS_RENDER$", "open a dialog or an element's form from a client script", "where does this template error come from" or "the preview is slow" (Template Inspector, Template Debugger, #global.debugMode, /showLog=profile). Also use it for any BeanShell ("Bean Shell") script or `.bsh` file, even without naming FirstSpirit — outside FirstSpirit, BeanShell is almost never used.
+  Lookup reference for FirstSpirit scripting with BeanShell: the script types and their bound `context` objects (menu, context-menu, workflow, Content2/dataset, FS_BUTTON, template/generation, schedule, PermissionService), BeanShell essentials, logging and debugging, and the safe Access-API patterns (lock/save/unlock, iteration, store navigation, form data, transitions). Use whenever you write, review or debug a FirstSpirit script — e.g. "which context object do I get in a workflow script", "how do I lock and save an element in BeanShell", "how do I log from a script", "how do I read a form field", "call a script from a template with $CMS_RENDER$", "open a dialog or an element's form from a client script", "where does this template error come from" or "the preview is slow" (Template Inspector, Template Debugger, #global.debugMode, /showLog=profile). Also stored URLs ("the path did not change after I changed the URL factory") and schedule settings by script, and any BeanShell or `.bsh` file.
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -76,6 +76,7 @@ Loaded on demand — read the file that matches the question.
 | [references/beanshell-language.md](references/beanshell-language.md) | BeanShell basics: `//!BeanShell` header, dynamic typing, imports, the convenience commands (`print`, `show`, `javap`; `getMethods()` is plain reflection, not a command), and the BeanShell console | You need the language syntax, an import rule, or a console/debug helper |
 | [references/logging-and-debugging.md](references/logging-and-debugging.md) | The four log levels, `print()` vs logging, extended logging, how to find/trace errors, and the SiteArchitect template tools (Display preview errors, Template Inspector, Template Debugger, `/showLog=profile`) | You need to emit log output or debug a failing script |
 | [references/common-patterns.md](references/common-patterns.md) | Copy-paste Access-API patterns: lock/save/unlock, safe iteration, store navigation via `SpecialistsBroker`/`UserService`, reading `FormData`, FS_BUTTON variables, `$CMS_RENDER(script:…)$` (`gc`/`result`), workflow `doTransition`, schedule variables, `Executable` classes | You need working code for a concrete scripting task |
+| [references/url-registry-and-schedules.md](references/url-registry-and-schedules.md) | Reading the stored URLs of a project (`UrlRegistryAgent`, `getStoredUrl`), reading the settings of a schedule entry (URL creator, release or current state, success rule and thresholds of a generation task), filling a table field (`CMS_INPUT_DOMTABLE`), marking a page as translated | "Why did the path not change", "which URL creator does this schedule use", "write a table over a script", "page not translated" |
 | [references/real-world.md](references/real-world.md) | Fuller task-shaped getting-started examples: the IDE-to-script workflow, change a field value, create page+section, dynamic form dialog (`FormsAgent` + `ShowFormDialogOperation`), read a data source (iterate + `de.espirit.or` query), trigger a schedule | You want an end-to-end worked example, not just a snippet |
 | [references/conventions.md](references/conventions.md) | Code style (blocks, indentation, comments) and the Dos & Don'ts (imports in header, correct locking, iterators over lists, log instead of print, script-vs-module) | You are writing or reviewing a script for maintainability |
 

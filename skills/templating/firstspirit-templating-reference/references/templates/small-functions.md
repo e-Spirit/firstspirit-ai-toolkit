@@ -4,7 +4,7 @@ Smaller instructions and functions of the template language. **[odfs]** *Templat
 Template syntax › Instructions / Functions* (`$CMS_INCLUDE`, header functions `define`, `Table`,
 `Font`, instruction functions `font`, `dataAssociation`), FirstSpirit 2026.5. Not run on a server
 **[verify]**. Header-function syntax in general (`<CMS_FUNCTION>` in `<CMS_HEADER>`): see
-`navigation-function.md` and `page-group.md`. `#table`, `#cell`, `#content`, `#tr`: `system-objects.md`.
+`navigation-function.md`, `page-group.md` and `menu-group.md`. `#table`, `#cell`, `#content`, `#tr`: `system-objects.md`.
 
 ## `$CMS_INCLUDE(...)$`: insert a Media Store file
 

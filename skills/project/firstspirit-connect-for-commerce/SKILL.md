@@ -14,9 +14,9 @@ description: >-
   implementation as is". CaaS, Navigation Service and TPP internals:
   firstspirit-headless.
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

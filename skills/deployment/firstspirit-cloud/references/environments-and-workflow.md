@@ -87,7 +87,7 @@ plans, not by hand.
 **Best practice:**
 - Treat **Git as the source of truth** for design; don't hand-edit templates on
   QA/PROD — promote through the plans.
-- **Export all settings** (`projectproperty:ALL`) unless you have a reason not to.
+- **Export all settings** (`projectproperty:ALL`) unless you have a reason not to. One reason is that it also holds the configuration of every project app and server-wide service, including a module's credentials file: read the export before you commit it (`firstspirit-external-sync-export`, its export command reference) `[observed]` 2026-12-07.
 - **Validate the export** on a throwaway branch (CSS, icons, templates, content
   all present) before relying on it; **check the ContentTransport package in
   SiteArchitect on DEV is current** before a stage transport.

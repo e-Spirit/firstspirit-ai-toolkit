@@ -7,6 +7,7 @@
 - [Page References (SiteStore)](#page-references)
 - [Media](#media)
 - [Data Sources & Datasets](#data-sources)
+- [Loading many pages](#loading-many-pages)
 - [Release Workflow](#release-workflow)
 
 ---
@@ -85,6 +86,7 @@ curl -s -K "$FS_CURLRC" \
 are not atomic: if positioning fails the section stays appended. Do not retry blindly — read the
 body (`GET …/bodies/content`) and delete the stray section by id. Section ids are also in the
 body's section list, so an existing section is found by listing the body, not by guessing.
+No call moves a section: delete it and create it again at the new `index`.
 
 ### Delete Section
 ```bash
@@ -255,6 +257,9 @@ Content is an HTML/text string:
   language). The link's `text` came back empty after the PATCH while the anchor text stayed
   `FIRSTSPIRIT_LINK` `[observed]`: do not rely on it to set the visible text. Before 5.2.261313 a
   PATCH with an inline link answered `500` `[observed]` (module `0.0.25-beta`).
+  **The section of an internal link is not written:** `PATCH …/links/{index}` with `sectionName` in the `FS_REFERENCE`
+  content answers `200` and the read-back shows `sectionName: null`. Choosing the section is a step in the client
+  `[observed]` 2026-12-14 (FirstSpirit 5.2.261216).
 - **Check rich text before you write it.** `POST /templates/{section|page|link}-templates/{uid}/gom/editors/{editor}/validate`
   with a FormEditorDTO (`{"name","type":"CMS_INPUT_DOM","content":"<html>"}`) answers `200` with
   `{"valid","characters","maxCharacters","findings":[{"type","tag","template","text","message"}]}`
@@ -291,6 +296,8 @@ Content is an HTML/text string:
   (`data-list-attributes%3D…`, `style=list-style-type:decimal;`), and the stored list properties no
   longer match what you sent. Rebuild the field from your source in the
   `<p><ul style="N">` form instead of echoing what you read; do not diff on the stored attributes.
+- A **nested list** is accepted as `<li>text<ul style="N">…</ul></li>` inside the outer
+  `<p><ul style="N">` `[observed]` 2026-12-17 (FirstSpirit 5.2.261216, module `0.0.25-beta`); how the clients show it is not checked `[verify]`.
 - ContentCreator rendering of REST-written DOM `[observed]` (2026-10-12): a `<p>` inside an
   `<li>` draws a frame per item, so write `<li>text</li>`; a `<br/>` after a list becomes an empty
   paragraph; a list inside a `<p>` is one framed block with its type in the list properties; the
@@ -427,13 +434,19 @@ Two shapes the PATCH insists on `[observed]` (2026-11-04, FirstSpirit 2026.11, h
 server; module version not recorded):
 - `language` is required in the link content **even when the component is language-independent**
   (`useLanguages="no"`); a PATCH without it answers `400`.
+- A link **inside a catalog entry** needs `language` and `template` (the uid of the link template) in
+  its content, or the answer is `400` `[observed]` 2026-12-17 (FirstSpirit 5.2.261216, module `0.0.25-beta`).
 - A `CMS_INPUT_COMBOBOX` inside the link form takes an **object with `key` and `value`**, as above;
   the plain key as a string answers `400`.
 - The link's own text editor (the `text` shown in the link) cannot be set over REST on that version:
   write the editors in `form`, read back, and tell the person which text is left to set in the client.
 
 #### CMS_INPUT_DOMTABLE
-**Not supported for writing via REST API.** Read-only — returns XML table string.
+**Not supported for writing via REST API.** Read-only — returns XML table string; a write answers
+`400` "not yet supported" `[observed]` 2026-12-17 (FirstSpirit 5.2.261216, module `0.0.25-beta`). The way round is a script run through
+`/scripts/{name}/execute`: the value of the field is a `Table` with `addRow(int)`, `addColumn(int)` and
+`getCell(row, column)`, and a cell takes text with `appendChild(String)` `[jar]`. Pattern:
+`firstspirit-scripting`, `url-registry-and-schedules.md` → *Filling a table field*.
 
 ---
 
@@ -455,12 +468,16 @@ curl -s -K "$FS_CURLRC" \
 `location` is the folder path in the SiteStore (e.g., `/` for root, `/products/` for subfolder).
 
 ### Page Reference Settings (filename, sitemap)
-`…/settings` is a `PageReferenceSettingsDTO` with exactly two fields — `filename` (output
-filename) and `showInSitemap`. GET it, change a field, PATCH the whole object back:
+`…/settings` is a `PageReferenceSettingsDTO`: `filename` (the output file name, the same in every
+language) and `languages`, a map by language abbreviation with `sitemapLabel` (the label the
+`Navigation` function prints for the reference), `showInSitemap` (one switch for navigation and
+sitemap; a page reference cannot be in one and not in the other) and `showInPageGroup` (OpenAPI
+document of `0.0.34-beta`; all three written on `0.0.25-beta` `[observed]` 2026-12-17 (FirstSpirit 5.2.261216, module `0.0.25-beta`)). A loader sets
+`sitemapLabel`, or a sitemap shows the reference name. GET it, change a field, PATCH the whole object back:
 ```bash
 curl -s -K "$FS_CURLRC" \
   "$FS_REST_BASE_URL/projects/$FS_PROJECT_ID/page-references/homepage/settings" > ./tmp/settings.json
-jq '.showInSitemap = false' ./tmp/settings.json > ./tmp/settings.patch.json
+jq '.languages.EN.sitemapLabel = "Home" | .languages.EN.showInSitemap = true' ./tmp/settings.json > ./tmp/settings.patch.json
 curl -s -K "$FS_CURLRC" \
   -X PATCH -H "Content-Type: application/json" \
   --data-binary @./tmp/settings.patch.json \
@@ -639,13 +656,32 @@ curl -s -K "$FS_CURLRC" \
 
 ---
 
+## Loading many pages
+
+The order that works for a load of many pages `[observed]` 2026-12-17 (FirstSpirit 5.2.261216, module `0.0.25-beta`):
+
+1. Create the Site Store folders (one per page that is a menu item, with `languages`), then **all pages and all
+   page references**, before any content is written. An internal link to a page reference that does not exist
+   yet is stored as invalid, and the page then fails the release check.
+2. Write the content, one call after the other (about two a second); repeat a `401` once.
+3. Set the page reference settings (`sitemapLabel` per language) and, where pages exist in more than one
+   language, the "translated" mark (not available over REST, see `SKILL.md` → *Not available over REST*).
+4. Release with `ensureAccessibility: true` and read `status` in every answer.
+5. Check against the source, not against the preview of the current state: read back what was written, and
+   read the log of a generation of the release state.
+
+Do not release a trial page: a released and then deleted page keeps its uid, and a new `POST` with that uid answers `409`.
+
 ## Release Workflow
+
+`ensureAccessibility` releases the parent folders that were never released; set it to `true` for a new
+element. A failed release answers `200` with `"status":"failure"`: read the body. Both: `SKILL.md` → *Actions Pattern*.
 
 ### Release a Page
 ```bash
 curl -s -K "$FS_CURLRC" \
   -X POST -H "Content-Type: application/json" \
-  -d '{"action":"release","options":{"checkOnly":false,"dependentReleaseType":"NO_DEPENDENT_RELEASE","ensureAccessibility":false,"recursive":false}}' \
+  -d '{"action":"release","options":{"checkOnly":false,"dependentReleaseType":"NO_DEPENDENT_RELEASE","ensureAccessibility":true,"recursive":false}}' \
   "$FS_REST_BASE_URL/projects/$FS_PROJECT_ID/pages/homepage/actions"
 ```
 

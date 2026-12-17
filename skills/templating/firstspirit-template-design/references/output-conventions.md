@@ -77,3 +77,48 @@ Single-line output is hard to read in the preview, in a diff and in a test failu
 
 How much of this is applied today is open: the choices are made by the developer and no gate checks them
 `[verify]`.
+
+## What a review of the template sources finds, and the preview does not
+
+None of these shows in the preview, so looking at the page does not catch them; read the template sources for them.
+
+- **No visible text in a channel.** A label such as "Previous", "Contents" or "Last changed" written into an output
+  channel is text an editor cannot translate or change. Keep such labels in one place per project (the project
+  settings, a global page or a data source) and read them from there by language. Which of the three fits is a decision per project; the language-dependent dictionary in
+  `firstspirit-templating-reference`, `templates/variables-conditionals.md`, is the pattern a template carries itself.
+- **Read the Site Store with a header function, not by walking nodes.** What the site structure decides (a page tree, a
+  breadcrumb, previous and next) comes from the `Navigation`, `MenuGroup` or `PageGroup` function; see
+  `firstspirit-templating-reference`, `templates/navigation-function.md`. Do not rebuild it from parent links or by
+  collecting the children of a folder in each template. Put the `CMS_HEADER` into the template that reads the result
+  (a render template can carry one), not into the page template with the result handed down as a parameter.
+- **Decide the Site Store structure with the templates, not after.** A page is a menu item only through a folder of its
+  own: label, "Display in navigation" and "Display in sitemap" are settings of the folder. Before a navigation function
+  is replaced by template logic because "it does not give the order", look at the Site Store: loose page references in
+  one folder have no menu position `[observed]` 2026-12-17 (FirstSpirit 5.2.261216).
+- **Say what a page does in a language it is not translated in.** Generated with the master-language content (what
+  happens when nothing is said), stopped with `#global.stopGenerate`, or a deliberate fallback: a decision per channel,
+  written down. The stop comes before the first output character and holds for that channel only; the other channels of
+  the page need their own. Idiom and the language-versus-translation trap: `firstspirit-templating-reference`,
+  `templates/system-objects.md`.
+- **The preview of the current state is not a check of what is generated.** It shows the current state: a stored value that
+  only fails in the generation, or an element whose parent folder was never released, looks right there `[observed]` 2026-12-17 (FirstSpirit 5.2.261216). A review names two more
+  checks: a read-back of the stored values against the source, and the log of a generation (or the preview of the
+  release state).
+- **A render template reads its parameters and `#global`, nothing else.** The callee runs in the caller's scope, so a
+  variable the caller set is a parameter nobody documented. Document the parameters in a leading comment.
+- **A variable name is used once.** Prefix it with the template (`set_pt_…`, as in `naming-and-conventions.md`): a render
+  template that recurses, or two templates rendered in one scope, overwrite each other's variables. Search the template
+  set for a name before you reuse it.
+- **An empty entry still draws its frame.** An empty `<li>` in a numbered list still gets its number and an empty
+  feature item its box `[observed]` 2026-12-14 (FirstSpirit 5.2.261216). A template leaves out an entry whose fields are empty; the CSS
+  rarely covers the case.
+- **Class names of your own do not start with a name ContentCreator uses.** ContentCreator's injected stylesheet
+  styles the class `fs-button` in every preview, with `!important`, for its own button editor; an element of the
+  project that carries the class is restyled in the preview only, after the page is drawn, and shifts the layout
+  `[observed]` 2026-12-14 (FirstSpirit 5.2.261216). Its other classes begin with `fs-changemask`, `fs-easyedit`, `fs-element-toolbar`,
+  `fs-action-toolbar`, `fs-hit-marker` and `fs-search-word-highlight`. Prefix the project's classes with the
+  project's own name.
+- **Check a layout remark where it was seen.** The plain preview route and the preview inside ContentCreator differ by
+  ContentCreator's injected stylesheets.
+- **After a template change a page reached through a link in the preview can show the old output.** A reload fetches
+  it fresh, and so does the preview address with `/forceRefresh=1` appended `[observed]` 2026-12-14 (FirstSpirit 5.2.261216) (the parameter is `PARAMETER_FORCE_REFRESH` of the `PreviewUrl` interface `[jar]`).

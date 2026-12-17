@@ -152,5 +152,9 @@ its own objects (data access, reports) supplies their snippets. Checked with `ja
 - Saving checks only the general syntax; a syntax error prevents saving. Variable names and whether a method fits the
   object type are not checked.
 - The preview is only on the Snippet tab and needs a preview page selected in the template's properties.
+  A section template's snippet is checked there once a preview page is set in the template's properties: the tab
+  evaluates the expressions against the **first section of that template on that page**, in the language of the
+  interface (`locale`), not of the preview. With `locale=en` and no English content the preview is empty
+  `[observed]` 2026-12-14 (FirstSpirit 5.2.261216). The REST API does not return a section's snippet.
 - Language abbreviations used in expressions must be defined in the ServerManager under *Language templates*.
 - Snippets are not created over REST `[observed]` 2026-10-16 (see `firstspirit-rest-api`).

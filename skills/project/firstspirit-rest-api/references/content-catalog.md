@@ -137,6 +137,20 @@ echo "$UPDATED" | curl -s -K "$FS_CURLRC" \
   "$FS_REST_BASE_URL/projects/$FS_PROJECT_ID/pages/{pageUid}/bodies/{body}/sections/{section}/form/st_cards/EN"
 ```
 
+## Translated fields inside a language-independent catalog
+
+`[observed]` 2026-12-14 (FirstSpirit 5.2.261216), a catalog with `forbidsPolyglotDataHierarchy: true` (the
+catalog itself is language-independent, the fields in its cards are translated):
+
+- **Reading returns one language.** `GET …/form/{catalog}`, `…/DE` and `…/EN` return the **same nested content**,
+  the master language's, whatever language is addressed.
+- **Writing is per language.** `PATCH …/form/{catalog}/EN` with an English text in one card writes the English value
+  and leaves the German one alone; check it in the client.
+- **So do not read, modify and write back here.** What was read under `…/EN` is the master-language text, and writing
+  it back stores it as the English value. Write only the cards you mean to change, with the text of that language
+  from your source, and check the result in the client or the preview.
+- **The server gives a new card its own id.** The `id` sent for a new card is replaced.
+
 ## Why Manual Construction Fails
 
 Only a few fields are required, and the GET response already has them `[core]` (REST module `0.0.23-beta` to `0.0.25-beta`):

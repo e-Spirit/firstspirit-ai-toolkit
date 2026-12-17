@@ -95,6 +95,13 @@ FS_PASSWORD="$FS_PASSWORD" python3 scripts/permissions/permissions.py apply --ye
 FS_PASSWORD="$FS_PASSWORD" python3 scripts/permissions/permissions.py verify        # exit 1 if the project differs
 ```
 
+Without typing the password each time: `FS_CONNECTION_FILE=/path/connection.env` names a file with the same variables (`KEY=VALUE`
+lines; the environment wins, the file fills what is not set), and `FS_PASSWORD_SOURCE='keychain:NAME'`, in the environment or in
+that file, takes the password from the system's password store (macOS Keychain, or `secret-tool` on Linux; entry `NAME`, account
+`FS_USERNAME`). Both go through `scripts/permissions/fs-connection.sh`, the connection reader the toolkit's scripts share; its
+header gives the format and the command that stores the entry. It needs bash; the environment-only form above does not. Run on
+macOS with a test entry on 2026-12-17 `[observed]`; the Linux path is not run `[verify]`.
+
 The password is passed to the one command only; never put it on a command line or in a file under version control.
 
 The tool runs `report.bsh` and `apply.bsh` in the project through the REST execute endpoint as a throwaway script and deletes it afterwards.

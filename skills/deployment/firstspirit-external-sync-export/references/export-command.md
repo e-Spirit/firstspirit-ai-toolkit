@@ -16,6 +16,12 @@ Give one or more identifiers after `export`. The kinds:
 | Database schema | `schema:<name>[<option>=<value>\|<option2>=<value>]` | `schema:products[setExportGidMapping=true]` |
 | Entities (DB content) | `entities:<CONTENT2_UID>` | `entities:news` |
 
+**Read what `projectproperty:ALL` writes before it goes into a repository.** It holds the configuration of every
+project app and of the server-wide services as well, including a module's credentials file `[observed]` 2026-12-07
+(server version not recorded). For a repository that others can read, name the properties you need
+(`projectproperty:LANGUAGES`, `projectproperty:RESOLUTIONS`, …) or review the exported files and keep the secrets out
+(`.gitignore` is too late once a file has been committed).
+
 Separate schema options with `|`, not with a comma: the bracket is split on `|` and each
 option on `=`; a comma-separated list (`[a=b,c=d]`) is not applied, although fs-cli's own
 `help export` shows commas `[core]`.

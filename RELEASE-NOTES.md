@@ -1,5 +1,46 @@
 # Release Notes
 
+## 0.11.0 — 2026-12-17
+
+Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):
+
+- `firstspirit-api-reference` @ 1923994 (beta)
+- `firstspirit-templating-reference` @ 1923994 (beta)
+- `firstspirit-scripting` @ 1923994 (beta)
+- `firstspirit-rest-api` @ 1923994 (beta)
+- `firstspirit-external-sync-export` @ 1923994 (beta)
+- `firstspirit-operations` @ 1923994 (beta)
+- `firstspirit-contentcreator-extensions` @ 1923994 (beta)
+- `firstspirit-template-design` @ 1923994 (beta)
+- `firstspirit-cloud` @ 1923994 (beta)
+- `firstspirit-headless` @ 1923994 (beta)
+- `firstspirit-module-development` @ 1923994 (beta)
+- `firstspirit-ai-suite` @ 1923994 (beta)
+- `firstspirit-smartsearch` @ 1923994 (beta)
+- `firstspirit-collaboration` @ 1923994 (beta)
+- `firstspirit-technical-product-knowledge` @ 1923994 (beta)
+- `firstspirit-technical-tone-of-voice` @ 1923994 (beta)
+- `firstspirit-workflow-development` @ 1923994 (beta)
+- `firstspirit-installation` @ 1923994 (beta)
+- `firstspirit-configuration` @ 1923994 (beta)
+- `firstspirit-caastomize` @ 1923994 (beta)
+- `firstspirit-connect-for-commerce` @ 1923994 (beta)
+
+Changes:
+
+- **Connection file: one reader, password from the system's password store.** `firstspirit-rest-api`, `firstspirit-external-sync-export` and `firstspirit-configuration` ship the same `fs-connection.sh` (byte-identical copies, so each skill still works alone). It reads the connection file as plain `KEY=VALUE` lines and never runs it as shell; values already in the environment win. New: `FS_PASSWORD_SOURCE='keychain:NAME'` takes the password from the macOS Keychain or, on Linux, from the Secret Service through `secret-tool`, so it need not stand in the file; a non-empty `FS_PASSWORD` still wins. `fs-rest.sh`, `smoke-test.sh`, the table-template helper, `fs-cli-export.sh` and `permissions.py` use the reader in place of their own parsers. A password with special characters (an umlaut, a quote, a backslash) is read correctly from the Keychain. Tested on macOS with a throwaway keychain entry and a local stand-in server; the Linux branch is not run on a Linux machine, and there is no Windows store support.
+- **`firstspirit-rest-api`: schemas, tables and table templates over REST** (REST module 0.0.34-beta). New reference `content-schemas.md`, written from the module's OpenAPI document and one end-to-end write run (schema, tables with a relation, table template with form, mapping and channel source, data source, dataset): what a `PUT` on a table refuses, that a `PATCH` to an unmapped editor answers 200 and stores nothing, which deletes are not offered. The script route for table templates stays for older module versions. Also: critical rule 1 has an exception for rich text that holds a list (rebuild, do not write back), `ensureAccessibility` releases the unreleased parent chain, a failed release answers 200 with status `failure`, page reference settings, loading many pages in sequence, and a list of what REST does not offer.
+- **`firstspirit-templating-reference`**: new page for the `MenuGroup` header function (from the documentation, FirstSpirit 2026.13; four behaviours it does not settle are marked `[verify]`). Additions to Navigation, PageGroup on a page in no group, untranslated pages and the stop idiom, Site Store facts in the system objects.
+- **`firstspirit-template-design`**: the header belongs in the template that reads it, Site Store structure is designed with the templates, a missing translation is a decision, the preview is not the check; cutting an artifact and output conventions extended.
+- **`firstspirit-scripting`**: new reference `url-registry-and-schedules.md` (stored URLs, why a path does not change after the URL factory changed, schedule settings by script); a call to a method that does not exist answers 500 and cannot be caught in the script.
+- **`firstspirit-module-development`**: new reference `security-hardening.md`, a checklist for authors and reviewers (project-local scope, authorisation of caller-supplied ids, secrets, outbound requests, limits and timeouts, test components, web endpoints, SBOM and scans). It is design guidance and states no product fact. Also: `UrlFactory` and the URL registry, a project setting inside a factory, writing the build stamp into the jar.
+- **`firstspirit-api-reference`**: new reference `module-apis.md`, where the Javadoc of the module APIs is online (ContentCreator, Collaboration, Multisite Management) and what Multisite Management offers, from the overview and package pages. `firstspirit-contentcreator-extensions` and `firstspirit-collaboration` link the same Javadoc.
+- **`firstspirit-external-sync-export`** and **`firstspirit-cloud`**: `projectproperty:ALL` also exports the configuration of project apps and server-wide services; read the export before it goes into a repository.
+- **Module release notes** worked in: CaaS Connect up to 3.106.1 (the focus of a picture as S3 metadata, the extra permission with SSE-KMS) in `firstspirit-installation` and `firstspirit-headless`, CaaS Platform 21.9.2 and BasicWorkflows 1.6.4 (fixes, no manual step), SmartSearch Connect 1.15.5 (what the partial-generation script needs) in `firstspirit-smartsearch`.
+- `firstspirit-connect-for-commerce`: the Cloud-only statement carries its source; the two default ports are named side by side.
+- The evidence tags (`[jar]`, `[odfs]`, `[observed]`, `[verify]`) stay in the text. All other skills are restamped without content changes.
+
+
 ## 0.10.0 — 2026-12-07
 
 Skills in this release (each SKILL.md carries the same source commit in its `metadata:` block):

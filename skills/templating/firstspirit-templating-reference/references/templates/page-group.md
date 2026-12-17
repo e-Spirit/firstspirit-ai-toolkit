@@ -94,6 +94,7 @@ from `0` `[odfs]`. Not yet seen on a live page group.
   template text around the members.
 - Emptiness is checked on `groupSize`, not with `isEmpty`. With a single page the group has
   size `1` and every `*NotAvailable` fragment applies, so guard with `groupSize > 1`.
+- On a page that is in no group the function raises no error: `pos` is 1 and `groupSize` is 1 `[observed]` 2026-12-17 (FirstSpirit 5.2.261216).
 
 ## Sources
 

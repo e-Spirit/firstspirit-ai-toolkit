@@ -88,6 +88,13 @@ fsuser="$FS_USER" fspwd="$FS_PWD" fs-cli … 2>&1 | sed -E -f "$redact"
 rm -f "$redact"
 ```
 
+With the wrapper `scripts/fs-cli-export.sh` there is a way without a password in any file: set `FS_PASSWORD_SOURCE='keychain:NAME'`
+and the wrapper reads the password from the system's password store (macOS Keychain, or `secret-tool` on Linux; entry `NAME`,
+account `FS_USER` / `FS_USERNAME`). `FS_CONNECTION_FILE=/path/file.env` names a file that fills whatever of the wrapper's
+variables is not in the environment; it is read line by line, never sourced. Both go through `scripts/fs-connection.sh`, the
+connection reader the toolkit's scripts share (needs bash); its header gives the format and the command that stores the entry.
+The lookup was run on macOS with a test entry on 2026-12-17 `[observed]`; not run against a server or on Linux `[verify]`.
+
 Notes:
 - The `<<'EOF'` (quoted heredoc) stops the shell expanding `$` in the password.
 - The redaction pattern goes to `sed` through a mode-600 file (`-f`), not on its command line, where every user of the

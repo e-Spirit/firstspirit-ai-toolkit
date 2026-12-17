@@ -497,6 +497,37 @@ templateSet)` to honour editor-defined paths, but mind its contract:
   you walk the folder tree yourself, run the `lookupPath` on the root *before* you skip
   emitting its uid — otherwise a root path is silently ignored.
 
+**With `useRegistry = true` the registry answers before the factory is asked** `[observed]` 2026-12-17 (FirstSpirit 5.2.261116).
+Three consequences:
+
+- After a change to the factory's logic the generated paths stay as they were until the stored URLs of the project are
+  reset. Test a changed factory after a reset, or with `useRegistry = false`.
+- A path that ends in `-2` is the registry resolving a collision: two elements, or two passes with different logic,
+  produced the same path. Look for the cause in the factory before changing the path by hand.
+- One creator per project: entries written by another URL creator for the same template set are answered to a schedule
+  that uses yours. Reading the entries: `firstspirit-scripting`, `url-registry-and-schedules.md`.
+
+**A factory is not called by generation tasks only.** A module that needs the path of an element outside a schedule
+(to compute the route of a page, for example) calls the project's configured URL
+creator from its own context `[observed]` 2026-12-17 (FirstSpirit 5.2.261116). So `getUrl` must not depend on a generation
+context, a schedule variable or the user of a schedule.
+
+**Reading a project setting inside a factory** (a base path an editor maintains, say). The project settings are reached
+through the Global Store; there is no `GlobalStore` type to ask for:
+
+```java
+GlobalStoreRoot root = (GlobalStoreRoot) project.getUserService().getStore(Store.Type.GLOBALSTORE, release); // both arguments [jar]
+Object value = root.getProjectProperties().getFormData()
+                   .get(project.getMasterLanguage(), "ps_basePath").get();   // a String or an Option, by component
+```
+
+`getProjectProperties()` on `GlobalStoreRoot`, `getStore(Store.Type, boolean)` on `UserService` `[jar]`. Read it once in
+`setUp`, not per URL.
+
+**Counting the languages a page is translated in** is a question to the page, not to the page reference:
+`pageRef.getPage().isTranslated(language)` `[jar]`. The count agrees with the `page not translated` lines of the
+generation log `[observed]` 2026-12-17 (FirstSpirit 5.2.261116).
+
 `PageParams`/`ContentPageParams` signal content projection (single-dataset pages). **Produce URL-safe paths yourself** — reserved/unsafe characters are not
 encoded downstream, and Cloud (S3 + CloudFront) delivery breaks on them. Reference
 names (uids) are already ASCII-safe; file/display names are not. If you lower-case a

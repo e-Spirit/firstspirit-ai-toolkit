@@ -1,6 +1,9 @@
 # Table templates, tables and data sources (through a script, not REST)
 
-> **Not a REST feature.** The REST module lists database schemas
+> **Not a REST feature on modules up to `0.0.25-beta`.** From the module version whose OpenAPI document has
+> `/templates/schemas/{schemaUid}/tables/` (it has on `0.0.34-beta`) schema, tables, table template and mapping are
+> REST calls: read [content-schemas.md](content-schemas.md) and use this file for the snippet only. The older REST
+> module lists database schemas
 > (`GET /templates/schemas/`) and stops there: it cannot create a table, a table template, its
 > field-to-column mappings, its snippet or its data source (Content2), and it cannot read or write
 > a table template's GOM, rules or output channel (`GET …/templates/table-templates/` → `404`).
@@ -44,7 +47,9 @@ Related skills:
 
 Credentials: the **same `.env` as the rest of this skill** (SKILL.md → *Setup*) in the project
 root, or the file `$FS_ENV_FILE` names. Required: `FS_REST_BASE_URL` (ending in `/rest/v1`),
-`FS_USERNAME`, `FS_PASSWORD`, `FS_PROJECT_ID`; optional `FS_TEMPLATE_SET_UID` (default `html`).
+`FS_USERNAME`, `FS_PASSWORD` (or `FS_PASSWORD_SOURCE='keychain:NAME'`, SKILL.md → *Setup*), `FS_PROJECT_ID`; optional
+`FS_TEMPLATE_SET_UID` (default `html`). The tools read the file through `scripts/fs-connection.sh`, line by line; it is not
+sourced, so a value is taken as written and a shell expression in the file is not evaluated.
 It must be gitignored; the installer warns if it isn't. Never echo `$FS_PASSWORD`.
 
 ```bash

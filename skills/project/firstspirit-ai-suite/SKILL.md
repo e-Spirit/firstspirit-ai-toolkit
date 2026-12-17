@@ -14,9 +14,9 @@ description: >-
   "LicenseException on an AI request" or "isAvailable() is false". Not for Collaboration's
   AI agents, licensing positioning or module packaging basics.
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.

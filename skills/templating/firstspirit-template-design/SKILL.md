@@ -1,11 +1,11 @@
 ---
 name: firstspirit-template-design
 description: >-
-  Design principles and review guidance for FirstSpirit templates. Use whenever creating, reviewing, fixing or auditing FirstSpirit templates and their output channels: page, section, format and link templates, input components and forms (GOM), CMS tags and output, headless and CaaS, content modelling, naming, reuse, editorial usability (editorId so editors can select a section, edit text in place and crop a picture in the ContentCreator preview; snippets so lists show content, not the template name; a preview image so editors pick the right template), localisation, cutting HTML into templates. Trigger it for any template task, also a channel handed over to correct — e.g. "build a section template", "review this template", "which input component should I use", "turn this HTML into FirstSpirit templates", "editors cannot select the section or crop the picture", "the catalog shows every entry under the template name", "editors pick the wrong template". Pair with firstspirit-technical-tone-of-voice for prose.
+  Design principles and review guidance for FirstSpirit templates. Use whenever creating, reviewing, fixing or auditing FirstSpirit templates and their output channels: page, section, format and link templates, input components and forms (GOM), headless and CaaS, content modelling, editorial usability (editorId so editors can select a section, edit text in place and crop a picture in the ContentCreator preview; snippets so lists show content, not the template name; a preview image so editors pick the right template), localisation, cutting HTML into templates, chapters and anchors on a long page. Trigger it for any template task, also a channel handed over to correct — e.g. "build a section template", "review this template", "which input component should I use", "turn this HTML into FirstSpirit templates", "editors cannot select the section or crop the picture", "the catalog shows every entry under the template name", "editors pick the wrong template". Pair with firstspirit-technical-tone-of-voice for prose.
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -28,6 +28,10 @@ Several principles below change depending on two things. Settle both before appl
 - **Output mode.** Classic projects generate HTML or similar files. Headless projects deliver JSON, usually through CaaS, where FirstSpirit renders the JSON in a fixed setup and nests components into each other. The output mode changes naming (principle 7) and template structure (principle 4).
 - **Client.** Much of the established template material uses the SiteArchitect, the Java client. Templates can also be built in the ContentCreator with the Development Tools MicroApp, which has its own installation (`firstspirit-installation`, `development-tools.md`). Treat SiteArchitect-specific steps with that in mind.
 - **What the client stores.** Before you build a format template or an import for an editor's content (lists, tables, links in a DOM field), create one sample by hand in the client and read the stored form back (over REST or an export). Design against that form, not against the HTML you would write yourself: a list in FirstSpirit is a `<ul>` with list properties, not an `<ol>` (`[observed]` 2026-10-09), and a home-made format template or counter for the "missing" element is a detour that has to be removed later. When a format template is dropped from a GOM's `FORMATS`, remove the reference first and the template second, or the reference dangles.
+- **A sample for a field type that has no template yet.** The advice to create one sample by hand first needs a field
+  to make it in, and for a table (or any new editor type) that field does not exist before the template does. Create a
+  scratch template with only that field, make the sample there, read it back, and delete the scratch template.
+  `[observed]` 2026-12-14 (FirstSpirit 5.2.261216).
 
 ## Principles
 
@@ -163,7 +167,7 @@ Give every output of a variable that can be empty a default (`$CMS_VALUE(var, de
 
 One syntax rule belongs in the same check because it breaks the whole page: the template language has **no ternary operator**. `cond ? a : b`, which code generated from JSP, Twig or JavaScript brings in, stops the parser at the `?` and the page prints the template's tags as text; the inline form is `if(cond, a, b)` (`firstspirit-templating-reference`, `templates/variables-conditionals.md`). Search a handed-over channel for ` ? ` before reviewing anything else.
 
-Three further defaults keep the output clean. Where a template has nothing to render in a channel, say so with `#global.stopGenerate` instead of leaving an empty channel source; an empty channel reads as unfinished, a stop reads as a decision. Output a rich-text field that allows lists through `.normalize` (`firstspirit-templating-reference`, DOM output), or an editor's list arrives wrapped in a paragraph. And tick each format template's *Section* box (Properties tab) when its HTML is a block and leave it clear for inline formats (`firstspirit-templating-reference`, `templates/template-properties.md`); a block heading left as an inline format ends up inside a paragraph with nothing to catch it.
+Three further defaults keep the output clean. Where a template has nothing to render in a channel, say so with `#global.stopGenerate` instead of leaving an empty channel source; an empty channel reads as unfinished, a stop reads as a decision. The same stop answers what a page does in a language it is not translated in, and the preview of the current state does not replace a look at the generation log (both in `references/output-conventions.md`). Output a rich-text field that allows lists through `.normalize` (`firstspirit-templating-reference`, DOM output), or an editor's list arrives wrapped in a paragraph. And tick each format template's *Section* box (Properties tab) when its HTML is a block and leave it clear for inline formats (`firstspirit-templating-reference`, `templates/template-properties.md`); a block heading left as an inline format ends up inside a paragraph with nothing to catch it.
 
 Good looks like: no `? :` ternary in any channel (`if(cond, a, b)` instead), no bare `$CMS_VALUE$` on a nullable field outside a condition, an `editorId` on each section, text field and picture or a comment saying why it is missing, a deliberate choice for any other inline editing, a stop on every channel a template does not serve, normalised DOM output, formats whose conversion matches their HTML, and output that is readable in the preview.
 
@@ -187,7 +191,8 @@ Good looks like: each editor-facing template has a label that identifies the obj
 - `references/global-content-areas.md`: a global content area owns its output and the page template only places it; contexts and variables when the two meet.
 - `references/snippets.md`: the snippet of a template (label, extract, thumbnail): which templates need one, what to put in each part, building and reviewing it.
 - `references/preview-image.md`: the preview image of a template (principle 16), shown when the template is chosen to create content: when it matters, what to show, style of the reference projects. Not the snippet.
-- `references/output-conventions.md`: defaults for variables without a condition, `editorId` on sections, text fields and pictures (with a comment when no element exists), inline editing versus the whole form, indentation and trimming.
+- `references/cutting-an-artifact.md` also holds the decisions for a long page: where the heading lives, where an anchor comes from.
+- `references/output-conventions.md`: defaults for variables without a condition, `editorId` on sections, text fields and pictures (with a comment when no element exists), inline editing versus the whole form, indentation and trimming, and what a review of the template sources finds that the preview does not (visible text in a channel, scope of render templates, class names ContentCreator restyles, empty entries).
 - `references/localisation.md`: the two language dimensions (editor-facing vs `useLanguages`), language-dependence by template and component type, and the catalog/index shared-structure behaviour.
 
 For anything not covered here or in the references, the authoritative source is the ODFS (Online Documentation FirstSpirit). Some reference detail reflects the SiteArchitect and predates headless projects, so verify headless, CaaS, ContentCreator and AI Suite specifics against current documentation. This skill is a design reference, not a replacement for the FirstSpirit developer courses.
