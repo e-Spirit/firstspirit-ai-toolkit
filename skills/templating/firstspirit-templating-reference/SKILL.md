@@ -1,11 +1,11 @@
 ---
 name: firstspirit-templating-reference
 description: >-
-  Lookup reference for FirstSpirit template development: template language ($CMS_VALUE$, $CMS_IF$, $CMS_FOR$, $CMS_REF$, $CMS_RENDER$, system objects, string operations, Navigation and PageGroup, content projection), GOM input components (CMS_INPUT_*, FS_REFERENCE, FS_CATALOG, FS_INDEX, FS_DATASET) and the datatype each yields, database schemas (table templates, queries, Remote Data), Rules, identifiers and casing, deprecated components, the Snippet tab (label, extract, thumbnail expressions), the preview image (Properties tab), where the editorId call goes, PDF output (Apache FOP). Use for exact template syntax, the right input component, how to read a component's value in the output channel, or whether something is deprecated: "the preview prints my $CMS_ tags", "which component for a single choice", "is FS_LIST still supported", "review my Ruleset.xml", "what goes in the snippet of a section template", "editorId parameters for a picture", "where do I set the image editors see when picking a template".
+  Lookup reference for FirstSpirit template development: template language ($CMS_VALUE$, $CMS_IF$, $CMS_FOR$, $CMS_REF$, $CMS_RENDER$, system objects, string operations, Navigation, PageGroup, MenuGroup, content projection), GOM input components (CMS_INPUT_*, FS_REFERENCE, FS_CATALOG, FS_INDEX, FS_DATASET), the datatype each yields, database schemas (table templates, queries, Remote Data), Rules, identifiers and casing, deprecated components, the Snippet tab (label, extract, thumbnail expressions), the preview image (Properties tab), where the editorId call goes, PDF output (Apache FOP). Use for exact syntax, the right input component, how to read a component's value in the output channel, or whether something is deprecated: "the preview prints my $CMS_ tags", "which component for a single choice", "is FS_LIST supported", "untranslated page still generated", "what goes in the snippet of a section template", "editorId parameters for a picture", "where do I set the image editors see when picking a template".
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -110,6 +110,7 @@ Loaded on demand — read the file that matches the question.
 | `pdf-fop.md` | PDF output through a second template set and the Apache FOP module: setup, page sequences, bookmarks, table of contents, format templates for lists and tables in XSL-FO |
 | `navigation-function.md` | the `Navigation` header function: the six hooks and their order, `expansionVisibility` values, `wholePathSelected`, `#nav`, breadcrumb |
 | `page-group.md` | the `PageGroup` header function: previous/next/first/last fragments, table of contents, `groupSize` |
+| `menu-group.md` | the `MenuGroup` header function: previous/next/first/last and a table of contents across the folders of one menu level; ignores "Display in navigation menu?" |
 | `content-projection.md` | datasets rendered as pages: PageRef → page → content section → table template, entries per page, `#global.pageParams`, detail pages |
 | `expressions.md` | arithmetic operators and precedence; constants (string, number, boolean, list, range, map, set) |
 | `small-functions.md` | `$CMS_INCLUDE$`, header functions `define`, `Table`, `Font`, instruction functions `font(...)`, `dataAssociation(...)` |

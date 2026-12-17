@@ -53,7 +53,7 @@ Module documentation 3.104.9, 05.10.2026.
 
 ## Updating the module: version pairing and notices `[odfs]`
 
-*CaaS Connect release notes* (module 3.104.9, 05.10.2026, read 2026-10-13; 3.104.10 to 3.105.8, 04.12.2026, read 2026-12-07): of about 300 entries, 21 are *update notices*; the rest are fixes and internal changes and are not summarised. Read the notes of every version between yours and the target before updating.
+*CaaS Connect release notes* (module 3.104.9, 05.10.2026, read 2026-10-13; 3.104.10 to 3.105.8, 04.12.2026, read 2026-12-07; 3.105.9 to 3.106.1, 16.12.2026, read 2026-12-17): of about 300 entries, 21 are *update notices*; the rest are fixes and internal changes and are not summarised. Read the notes of every version between yours and the target before updating.
 
 | From module version | Needs |
 |---|---|
@@ -67,6 +67,7 @@ Module documentation 3.104.9, 05.10.2026.
 | 3.25.0 / 3.23.0 (2022) | CaaS Platform 14.9.0 (ready-made API keys) / 14.8.3 (simpler setup) |
 
 Notices that change behaviour after an update:
+- **3.106.1:** the focus an editor sets on a picture is written as S3 metadata (`fs-focus`, `fs-focus-orientation`) on the ORIGINAL; a change of the focus alone updates the metadata without a new upload and without a CloudFront invalidation, and existing ORIGINALs with a focus get one metadata update at their next deployment. With SSE-KMS the metadata update also needs `kms:Decrypt`. **3.105.9:** deleting a dataset whose table has a detail page (content projection) deletes its CaaS document again; from 3.104.9 to 3.105.8 the document was kept.
 - **3.105.7:** fixes events that could drive the FirstSpirit server's memory use up to an `OutOfMemoryError`. **3.105.8:** folder metadata eventing no longer deploys a page reference twice.
 - **3.105.6:** URLs of references into a **remote project** always use a language the remote project transfers to CaaS; where it lacks the referencing document's language (or has it without *Generate language*), the remote project's master language is used.
 - **3.105.3:** with language-dependent release, page references and media released only in languages other than the master language are now updated in the release collection; before, they were missing as long as the master language had never been released.

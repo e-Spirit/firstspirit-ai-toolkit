@@ -12,6 +12,9 @@ change permissions in the project (a project administrator); run `plan` first an
 
 Environment: FS_HOST FS_USERNAME FS_PASSWORD FS_PROJECT (the project NAME). Optional: FS_SCHEME (https; http for a local
 server), FS_PORT (443 for https, 80 for http).
+Instead of the environment: FS_CONNECTION_FILE names a connection file (KEY=VALUE lines) that fills whatever is not set, and
+FS_PASSWORD_SOURCE='keychain:NAME' (environment or file) takes the password from the system's password store. Both go
+through fs-connection.sh next to this script, which needs bash; with the four variables in the environment bash is not needed.
 Options: --policy FILE (default permissions/policy.json; permissions/policy.local.json is merged over it),
          --report-file FILE  use a saved `report` output instead of the server (offline plan; apply is refused).
 
@@ -22,7 +25,7 @@ workflow the policy names must exist in the project's Template Store (report lis
 an unknown one before anything is applied.
 Exit codes: 0 ok / in sync, 1 differences (verify), 2 error in the policy or the call.
 """
-import argparse, base64, fnmatch, json, os, pathlib, re, secrets, sys, urllib.request, urllib.error
+import argparse, base64, fnmatch, json, os, pathlib, re, secrets, subprocess, sys, urllib.request, urllib.error
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 ALL_PERMS = ["CAN_SEE", "CAN_READ", "CAN_CHANGE", "CAN_APPEND_FOLDER", "CAN_APPEND_LEAF", "CAN_DELETE_FOLDER",
@@ -146,8 +149,30 @@ def plan(pol, state):
     return ops, sorted(set(notes)), errors
 
 # ---------------------------------------------------------------- server
+def load_connection():
+    """Fill os.environ from the connection file and the password store, through the shared reader. Nothing to do when
+    neither FS_CONNECTION_FILE nor FS_PASSWORD_SOURCE is set: the environment alone is the connection, as before."""
+    file = os.environ.get("FS_CONNECTION_FILE", "")
+    if not file and not (os.environ.get("FS_PASSWORD_SOURCE") and not os.environ.get("FS_PASSWORD")): return
+    reader = pathlib.Path(__file__).resolve().parent / "fs-connection.sh"
+    if not reader.is_file(): raise Fail(f"{reader.name} is missing: it belongs next to this script")
+    try:
+        out = subprocess.run(["bash", str(reader), "emit"] + ([file] if file else []), capture_output=True, timeout=60)
+    except FileNotFoundError:
+        raise Fail("a connection file or FS_PASSWORD_SOURCE needs bash; without it, set the variables in the environment")
+    except subprocess.SubprocessError:
+        raise Fail("the connection reader did not answer")
+    if out.returncode != 0:
+        raise Fail(out.stderr.decode("utf-8", "replace").strip() or "the connection reader failed")
+    try: pairs = out.stdout.decode("utf-8").split("\0")
+    except UnicodeDecodeError: raise Fail("the connection file is not UTF-8: save it as UTF-8")
+    for pair in pairs:
+        key, sep, value = pair.partition("=")
+        if sep and re.fullmatch(r"FS_[A-Z0-9_]+", key): os.environ[key] = value
+
 class Server:
     def __init__(self):
+        load_connection()
         for v in ("FS_HOST", "FS_USERNAME", "FS_PASSWORD", "FS_PROJECT"):
             if not os.environ.get(v): raise Fail(f"set {v}")
         scheme = os.environ.get("FS_SCHEME", "https")

@@ -101,6 +101,10 @@ a client, capturing its outcome needs care. These were proven live against a rea
   Encountered: |`, or `TargetError … Target exception: java.lang.IllegalStateException: boom`).
   The log records written *before* the throw are lost from the response (live 2026-10-09,
   REST module 0.0.25-beta).
+- **A call to a method that does not exist cannot be caught in the script.** It answers `500` although the call
+  stands inside `try { … } catch (Exception e)` `[observed]` 2026-12-17 (FirstSpirit 5.2.261116). When it is uncertain whether a
+  method exists on the server's version, look it up first (`javap(object)` in BeanShell, or reflection:
+  `object.getClass().getMethod("name", …)` inside the `try`).
 - **The response body is the log-listener output — nothing else.** Each record is appended as
   `[LEVEL] message` with **no separator between records** (`[INFO] LOGGED[WARN] WARNED`);
   `print(...)`, the `return` value and `result.setValue(...)` never appear (a script that only

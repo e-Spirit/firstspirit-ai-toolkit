@@ -8,7 +8,9 @@ Package `com.crownpeak.firstspirit.modules.collaboration`. Two sub-packages:
 
 This is transcribed from the FirstSpirit Collaboration API Javadoc (the module's
 `javadoc-collaboration` bundle) — that is the authoritative source; consult it for
-anything not listed here.
+anything not listed here. The same Javadoc is online at
+<https://docs.crownpeak.com/modules/collaboration/api/> `[javadoc]` (read 2026-12-14: the overview lists exactly the
+two packages named above, `…collaboration.agency` and `…collaboration.dto.conversation`).
 
 Everything below is **`@Experimental`** (see SKILL.md). Fully-qualified
 FirstSpirit types are shortened after first mention: `IDProvider`,

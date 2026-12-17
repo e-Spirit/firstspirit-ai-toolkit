@@ -90,6 +90,13 @@ ODFS reference:
 `https://docs.e-spirit.com/odfs/template-develo/forms/input-component/catalog/` (the language
 dependency section). Verify against the current ODFS, as defaults change by version.
 
+## A mandatory field and "completely translated"
+
+A rule that makes a field mandatory should respect the page option "Page is completely translated to this language"
+(the rule property `TRANSLATED`, in `firstspirit-templating-reference`, `rules/form-properties.md`). Without that
+condition the mandatory field blocks the release of the page in a second language that is not yet translated, so a
+page cannot go out in one language first. `[observed]` 2026-12-14 (FirstSpirit 5.2.261216).
+
 ## Recording it
 
 The template-set documentation (principle 13, `template-documentation.md`) records

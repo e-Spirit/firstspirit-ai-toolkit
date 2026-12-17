@@ -12,11 +12,12 @@ description: >-
   against FirstSpirit as a module or need a component skeleton: "write a server
   service", "module.xml for an executable", "which jar goes in fsWebCompile",
   "ValueService for a rule", "reject an upload", "run code when a page is saved",
-  "connect from my IDE". Object model: firstspirit-api-reference.
+  "connect from my IDE", "review a module for security", "harden a servlet". Object model:
+  firstspirit-api-reference.
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -57,6 +58,9 @@ grade code, script-level convenience.
   ones may change without notice. Access + Developer API are one consolidated
   public API since 2024 — see the stability signals in
   [references/best-practices.md](references/best-practices.md).
+- **Security review or a service, servlet or dialog that handles secrets:** walk
+  [references/security-hardening.md](references/security-hardening.md) (authorisation of every
+  caller-supplied id, secrets, outbound requests, limits).
 - **Defer.** The object model / agents a component calls → `firstspirit-api-reference`.
   BeanShell scripts → `firstspirit-scripting`. Client plugins → `firstspirit-contentcreator-extensions`;
   everything else in plugin development → the ODFS *Plugin development* pages.
@@ -133,6 +137,7 @@ grade code, script-level convenience.
 | [references/external-api-access.md](references/external-api-access.md) | Standalone/IDE access: `ConnectionManager`, connect/disconnect, `BrokerAgent` project broker, create-with-lock example | You run Java against a FirstSpirit server from outside a running module/script |
 | [references/cloud-fsm-build.md](references/cloud-fsm-build.md) | The build files of a Cloud module: `build.gradle.kts`, `gradle.properties` keys, `ci.properties`, credentials, the Gradle / FSM plugin / JDK / runtime-jar compatibility table, what a local `assembleFSM` proves | You set up or review the build of a module the Cloud pipeline builds |
 | [references/preview-web-app-filter.md](references/preview-web-app-filter.md) | What decides the SiteArchitect preview response (template set extension, template set ID in the URL), what does not (`mime.types.additional`, `UrlFactory`), and the `web-app` filter module shape | A template set previews as a download, or you change the preview response from a module |
+| [references/security-hardening.md](references/security-hardening.md) | Checklist for authors and reviewers: stay project-local, authorisation of every caller-supplied id, secrets, outbound requests, limits and timeouts, test components, web endpoints, SBOM and scans, tests that prove it. Design guidance, beta | You review a module for security, or design a service, servlet or configuration dialog |
 | [references/best-practices.md](references/best-practices.md) | Dos & don'ts: scope discipline, Executable-from-script, service interface vs impl scopes, entry-point mindset | You are structuring or reviewing a module |
 | [references/isolated-mode-and-packaging.md](references/isolated-mode-and-packaging.md) | **Isolated Mode** (the modern default): classloading, `scope` vs `mode`, resource naming/version compatibility rules, `module-isolated.xml`, the Gradle plugin build, module/component naming, isolated-server markers | You need the authoritative classloading/packaging model, or are deciding a resource's scope/version |
 

@@ -336,8 +336,13 @@ cache keyed by media id and revision, not in the provider itself.
 are **not in `fs-isolated-runtime.jar`**. They come from the ContentCreator's own API
 artifact, `de.espirit.cxt.cc:cxt-cc-api`, which a module declares `compileOnly` (the web
 app provides it at runtime; bundling it breaks the module). Their signatures could not be
-`javap`-checked here — **[verify]** against the `cxt-cc-api` version that matches your
-ContentCreator before relying on a method name. The `cxt-cc-api` artifact is not generally
+`javap`-checked here. The signatures are now readable in the online Javadoc of the artifact,
+<https://docs.crownpeak.com/modules/contentcreator/api/> (page title "cxt-cc-api 3.0.27-SNAPSHOT API", read 2026-12-14; a snapshot build, no release
+number, so **[verify]** against the `cxt-cc-api` version that matches your ContentCreator before relying on a method
+name) **[javadoc]**. It lists these packages: `de.espirit.cxt.cc.agency`, `.plugin` and its sub-packages `dataaccess`,
+`entity`, `form`, `gadgets.aspects`, `items` (with `microapps`, `navigation`, `status`), `media`, `preview`, `sidebar`
+and `workflow`, then `de.espirit.cxt.cc.store`, `de.espirit.cxt.cc.util` and
+`de.espirit.firstspirit.webedit.client.api` (the `WE_API` types). The artifact itself is not generally
 published; ask your FirstSpirit contact whether it is available for your project.
 
 ## What every one of these needs: a `@WebAppComponent`

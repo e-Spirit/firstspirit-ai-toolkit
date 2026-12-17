@@ -104,7 +104,7 @@ BridgeCore({
   username: process.env.BRIDGE_AUTH_USERNAME,     // required
   password: process.env.BRIDGE_AUTH_PASSWORD,     // required
   servicesDir: path.join(process.cwd(), './src/service'),   // required
-  port: process.env.PORT || 3000,
+  port: process.env.PORT || 3000,                  // the Frontend API backend defaults to 3001: both run side by side locally
   logLevel: process.env.LOG_LEVEL,                 // DEBUG | INFO | WARNING | ERROR | NONE
   features: { contentPages: true, categoryTree: true },     // drive the HEAD probes
   useSsl: process.env.CONN_MODE === 'HTTPS',

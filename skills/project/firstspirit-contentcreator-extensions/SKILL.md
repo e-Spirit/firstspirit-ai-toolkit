@@ -3,9 +3,9 @@ name: firstspirit-contentcreator-extensions
 description: >-
   Lookup reference for extending the FirstSpirit ContentCreator. Browser side: the WE_API JavaScript API (top.WE_API.Common / Dialog / Preview / Report, FSID, jumpTo, execute, showMessage, createDialog, preview reload / rescan / repaint, report shortcodes), the server→browser bridges ClientScriptOperation (sync vs async, callback-must-fire) and ClientResourceOperation, a "does not work in ContentCreator" list, MPP_API / JC_API (SiteArchitect). Java side: the ContentCreator plug-in interfaces a module implements (toolbar, inline edit, status notes, element status, timeline, translation) and the @WebAppComponent they need. Use whenever JavaScript in a ContentCreator preview or action must talk to the client, a BeanShell script or Executable must run JavaScript in the editor's browser, or a module adds ContentCreator UI — e.g. "reload only this section after my script ran", "open a report with a preset filter", "why does my ClientScriptOperation never return", "add a button to the ContentCreator toolbar".
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -23,6 +23,13 @@ metadata:
 > `references/java-plugins.md` and the operations of `editing-in-the-preview.md` on 5.2.261011.
 > **[observed]** = live test 2026-09-11 (one session, one project) — strong evidence,
 > not yet reproduced. Other behaviour notes are **[verify]**.
+>
+> **Online API references** (Crownpeak documentation, read 2026-12-14): the Java plug-in API of the ContentCreator as
+> Javadoc, <https://docs.crownpeak.com/modules/contentcreator/api/> (`cxt-cc-api`, a snapshot build, see `references/java-plugins.md`), and the JavaScript APIs of the
+> ContentCreator, <https://docs.crownpeak.com/modules/contentcreator/jsapi/>, a reference with two modules: *ContentCreator* (client items, dialogs, preview and report
+> integration for code in the application frame) and *OCM* (editing functions for an external preview PWA inside the
+> ContentCreator, and the `data-preview-id` markup). Where this skill and those pages differ, the pages win for the
+> version they document; open the difference as a finding.
 
 ContentCreator exposes a JavaScript object, **`top.WE_API`**, that lets code running in the
 browser drive parts of the editor UI and the preview: show a message or a custom HTML dialog,

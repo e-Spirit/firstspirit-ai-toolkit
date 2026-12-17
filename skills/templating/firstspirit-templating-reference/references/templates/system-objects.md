@@ -35,6 +35,21 @@ $CMS_SET(void, #global.logError("message"))$ $-- write to the generation log; al
 $CMS_SET(#global.stopGenerate, true)$       $-- stop page generation [odfs] --$
 ```
 
+### A page that is not translated: stop it, or it is generated with the master language
+
+The generation does not skip a language a page is not translated in. It logs `page not translated`, renders the
+content of the master language and writes the file, unless the template stops `[observed]` 2026-12-17 (FirstSpirit 5.2.261216).
+For a channel that is one file per language, make this the first line of the channel, before the first output character:
+
+```
+$CMS_IF(!#global.page.isTranslated)$$CMS_SET(#global.stopGenerate, true)$$CMS_END_IF$
+```
+
+- **The stop holds for one channel.** A stop in one template set does not stop another channel of the same page.
+- **Test the translation, not the language.** `$CMS_IF(!#global.language.abbreviation.equals("EN"))$` stops a
+  translated page too. That is right for one file that carries both languages, and wrong for a file per language.
+- In the log the stop reads `generate of page (id=…) stopped` and `page produced no output, no output file has been created!`.
+
 ## Global content area (GCA)
 
 ```
@@ -147,6 +162,18 @@ $CMS_VALUE(#cell.rowspan)$   $-- DOM-table cell: .rowspan / .colspan / .align / 
 
 `#content` is the format template's body placeholder; `#cell` is bound in table format templates;
 `#style` carries the applied style. See `dom-media.md` for how format templates style DOM output.
+
+When DOM content is written to a text format such as Markdown (`[observed]` 2026-12-14 (FirstSpirit 5.2.261216)):
+
+- **`#content` is rendered where it is output.** A counter raised before `$CMS_VALUE(#content)$` and lowered after it
+  therefore gives the nesting depth to the formats inside, which is how nested lists get their indent.
+- **A list inside a paragraph is not written through the `p` format.** The blank line after a list has to come from
+  the `ul` (or `ol`) format, not from `p`.
+- **A `CMS_INPUT_DOMTABLE` is written through the system formats `table`, `tr` and `td`.** They can read a page-scope
+  variable that the section sets before the table is output. `#tr.firstRow`, `#tr.lastRow`, `#cell.row`, `#cell.col`
+  and `#table.cols` behave as listed in this file.
+- **No header-row marker was found in the stored table**, in a `CMS_INPUT_DOMTABLE` and in a `CMS_INPUT_DOM` with
+  `table="yes"` alike. Format the first row with `#cell.row == 0` (as the PDF example in `pdf-fop.md` does).
 
 Lists and tables entered in `CMS_INPUT_DOM` / `CMS_INPUT_DOMTABLE` bind three more objects `[odfs]`:
 

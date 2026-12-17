@@ -127,7 +127,7 @@ where only the last crumb is unlinked.
 ## `#nav` inside the fragments
 
 Available inside every fragment of the function (the `#nav` object also exists in `MenuGroup`
-and `PageGroup`, with a smaller member set; see [page-group.md](page-group.md)). `[odfs]`
+and `PageGroup`, with a smaller member set; see [page-group.md](page-group.md) and [menu-group.md](menu-group.md)). `[odfs]`
 
 | Member | Type | Meaning |
 |---|---|---|
@@ -187,3 +187,31 @@ the `Navigation` function in a JSON channel.
   `https://docs.e-spirit.com/odfs/template-develo/template-syntax/functions/header/navigation/index.html`
 - FirstSpirit Online Documentation — *System object `#nav`*
   `https://docs.e-spirit.com/odfs/template-develo/template-syntax/system-objects/nav/index.html`
+
+## Read the site structure with a header function, not by walking it
+
+A page tree, a breadcrumb or previous and next come from `Navigation`, `MenuGroup` ([menu-group.md](menu-group.md))
+or `PageGroup` ([page-group.md](page-group.md)). **Do not collect the page references of a subtree with a recursive
+`getChildren(…, true)` and `.toList` in a template:** it loads the whole subtree for every page that is rendered, and the
+generation log names `toList()` on a recursive `getChildren` as a possible bottleneck `[observed]` 2026-12-17 (FirstSpirit 5.2.261216).
+If no header function gives the order a design needs, change the Site Store (one folder per menu item) before writing
+template logic.
+
+What the functions need from the Site Store, and how they behave `[observed]` 2026-12-17 (FirstSpirit 5.2.261216):
+
+- **A page is a menu item only through a folder of its own.** Menu label, "Display in navigation" and "Display in
+  sitemap" are settings of the Site Store folder. Page references lying loose in one folder have no menu position.
+- **Order.** Without `siteMap`, with one folder per page, the output follows the order of the Site Store. With
+  `siteMap` `1`, loose page references of a folder are listed by reference name; the documentation names no parameter for that order.
+- **The header is evaluated before the body of its template.** A variable the body sets is empty in a
+  `CMS_VALUE_PARAM` of the header; a parameter of the `$CMS_RENDER$` call and `#global` are there. That is how `root`
+  takes an expression in a `CMS_VALUE_PARAM`: `"pagefolder:" + uid`, with `uid` passed to the
+  render template.
+- **The header belongs to the template that reads the result.** A `CMS_HEADER` with a `Navigation` function works in the
+  channel of a format template used as render template; do not compute the result in the page template and pass it down.
+- `#nav.hasSubFolders` tells a group of pages from a single page folder; `#nav.ref` is the start page of the folder,
+  `#nav.folder` the folder. To tell a folder from a page reference in an expression use `x.isFolder`.
+- The settings behind the switches can be read where a function does not offer them:
+  `folder.getFolderLangSpec(#global.language)` with `isVisible()`, `getShowInSiteMap()` and `getLabel()`, and
+  `pageRef.getPageLangSpec(#global.language)` with `getShowInSiteMap()` and `getSiteMapLabel()` `[jar]`.
+- A folder of the site structure gets a start page by itself: the first page reference created anywhere below it.

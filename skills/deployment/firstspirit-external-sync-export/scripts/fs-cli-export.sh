@@ -25,7 +25,13 @@
 #                default (HTTP 8000, SOCKET 1088) or the fsport environment variable.
 #   FS_CONN      connection mode HTTP|HTTPS|SOCKET. Default HTTPS.
 #   FS_USER  / FS_USERNAME   FirstSpirit login.
-#   FS_PWD   / FS_PASSWORD   password. Prefer sourcing from a chmod-600 env file.
+#   FS_PWD   / FS_PASSWORD   password. Or no password in the environment at all, see the next two.
+#   FS_CONNECTION_FILE       a connection file (KEY=VALUE lines, keys FS_…) that fills whatever of the variables
+#                            above is not set in the environment. Read by fs-connection.sh next to this script (needs bash):
+#                            line by line, never sourced. Keep it chmod 600 and out of Git.
+#   FS_PASSWORD_SOURCE       keychain:NAME, in the environment or in that file: the password is read from the
+#                            system's password store (macOS Keychain, or secret-tool on Linux), entry NAME of the
+#                            account FS_USER / FS_USERNAME. fs-connection.sh says how to store it.
 #   FS_PROJECT   project NAME (not id). Passed as -p when set.
 #   FS_SYNC_DIR  sync directory. Passed as -sd when set.
 #   FS_RESULT    result JSON path. Passed as -rf when set.
@@ -78,6 +84,31 @@ for a in "$@"; do
 done
 USER_VAL="${FS_USER:-${FS_USERNAME:-}}"
 PWD_VAL="${FS_PWD:-${FS_PASSWORD:-}}"
+# A connection file or the password store: both through fs-connection.sh (bash; this wrapper is POSIX sh, so the reader
+# is run, not sourced). The environment wins, the file fills what is not set. Nothing to do when neither is asked for.
+if [ -n "${FS_CONNECTION_FILE:-}" ] || { [ -z "$PWD_VAL" ] && [ -n "${FS_PASSWORD_SOURCE:-}" ]; }; then
+  FSC_READER="$(dirname "$0")/fs-connection.sh"
+  [ -f "$FSC_READER" ] || { echo "fs-cli-export: fs-connection.sh is missing: it belongs next to this script" >&2; exit 2; }
+  command -v bash >/dev/null || { echo "fs-cli-export: a connection file or FS_PASSWORD_SOURCE needs bash; without it, set the variables in the environment" >&2; exit 2; }
+  FSC_FILE="${FS_CONNECTION_FILE:-}"
+  [ -z "$FSC_FILE" ] || [ -f "$FSC_FILE" ] || { echo "fs-cli-export: connection file not found: $FSC_FILE" >&2; exit 2; }
+  fsc_get() { if [ -n "$FSC_FILE" ]; then bash "$FSC_READER" get "$1" "$FSC_FILE"; else bash "$FSC_READER" get "$1"; fi; }
+  FS_HOST="$(fsc_get FS_HOST)" || exit 2
+  FS_PORT="$(fsc_get FS_PORT)" || exit 2
+  FS_CONN="$(fsc_get FS_CONN)" || exit 2
+  FS_PROJECT="$(fsc_get FS_PROJECT)" || exit 2
+  FS_SYNC_DIR="$(fsc_get FS_SYNC_DIR)" || exit 2
+  FS_RESULT="$(fsc_get FS_RESULT)" || exit 2
+  FS_PASSWORD_SOURCE="$(fsc_get FS_PASSWORD_SOURCE)" || exit 2
+  [ -n "$USER_VAL" ] || { USER_VAL="$(fsc_get FS_USER)" || exit 2; }
+  [ -n "$USER_VAL" ] || { USER_VAL="$(fsc_get FS_USERNAME)" || exit 2; }
+  [ -n "$PWD_VAL" ] || { PWD_VAL="$(fsc_get FS_PWD)" || exit 2; }
+  if [ -z "$PWD_VAL" ]; then
+    # FS_USERNAME and FS_PASSWORD_SOURCE for this one call only: the store is asked for the login this wrapper uses.
+    if [ -n "$FSC_FILE" ]; then PWD_VAL="$(env FS_USERNAME="$USER_VAL" FS_PASSWORD_SOURCE="$FS_PASSWORD_SOURCE" bash "$FSC_READER" get FS_PASSWORD "$FSC_FILE")" || exit 2
+    else PWD_VAL="$(env FS_USERNAME="$USER_VAL" FS_PASSWORD_SOURCE="$FS_PASSWORD_SOURCE" bash "$FSC_READER" get FS_PASSWORD)" || exit 2; fi
+  fi
+fi
 
 # fs-cli wants: <global options> <command> [args]. The caller's command+args are
 # in "$@"; we append the env-derived global options after them, then rotate the

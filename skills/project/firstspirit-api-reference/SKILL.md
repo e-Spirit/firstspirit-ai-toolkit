@@ -11,12 +11,12 @@ description: >-
   which agent yields a store or service, how to load an element by UID, or how to
   write an fs query — for example "what interface is a section", "how do I get the
   PageStore", "which UidType for a media", or "fs query to find an element by
-  uid". Pair with firstspirit-scripting (how to run code + the script contexts)
+  uid", or a module's own API (ContentCreator, Collaboration, Multisite Management). Pair with firstspirit-scripting (how to run code + the script contexts)
   and firstspirit-module-development (how to package it).
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -93,6 +93,7 @@ Loaded on demand — read the file that matches the question.
 | [references/values-and-data.md](references/values-and-data.md) | Value objects: `FormData`/`FormField`, `Language`/master language, `TemplateSet`, Content-Store `Dataset`/`Entity`/`EntityType`, editor values | You need to read/write field values, languages, or dataset content |
 | [references/querying.md](references/querying.md) | `QueryAgent` usage and the FirstSpirit query (`fs.*`) syntax with worked examples | You need to search the repository from code |
 | [references/references.md](references/references.md) | `ReferenceEntry` and the reference graph: `getOutgoingReferences()` / `getIncomingReferences()` / `hasIncomingReferences()` on every `StoreElement`, the nullable-`Set` and deprecated-namesake traps, the type constants, `isBroken()` semantics, and the "all media on a page and its sections" recipe | You need to know what an element points at, what points at it, or which references are broken |
+| [references/module-apis.md](references/module-apis.md) | The online Javadoc of the module APIs (ContentCreator Java and JavaScript, Collaboration, Multisite Management) and the Multisite Management API's agents and types | You need a module's API, not the core's: "where is the Javadoc for the ContentCreator plug-in API", "bundles and subscriptions in Multisite Management" |
 
 Visual: [assets/firstspirit-object-model.md](assets/firstspirit-object-model.md)
 — the six store trees mapped to their interfaces (text trees + element index).

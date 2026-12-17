@@ -25,8 +25,9 @@
 # A write (POST, PUT, PATCH, DELETE) names the project id and the connection file in its status line on stderr.
 #
 # The connection file holds FS_USERNAME, FS_PASSWORD, FS_PROJECT_ID and either FS_REST_BASE_URL
-# (https://host[:port]/rest/v1) or FS_HOST (host only; FS_SCHEME and FS_PORT optional). It is read line by line, never
-# sourced: KEY=VALUE, a value in single or double quotes (no escapes inside) or bare up to an inline ` #` comment.
+# (https://host[:port]/rest/v1) or FS_HOST (host only; FS_SCHEME and FS_PORT optional). It is read by fs-connection.sh
+# (next to this script; the format is described there): line by line, never sourced. Instead of FS_PASSWORD the file may
+# name an entry of the system's password store, FS_PASSWORD_SOURCE='keychain:NAME'.
 # The credentials reach curl through a config file (mode 600, deleted at exit), not through -u.
 set -u
 usage() { sed -n '2,/^set -u$/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -55,6 +56,7 @@ done
 if [ "$TARGET" = 0 ]; then
   [ -n "$METHOD" ] && [ -n "$PATH_IN" ] || usage
   case "$METHOD" in GET|POST|PUT|PATCH|DELETE) ;; *) die "method must be GET, POST, PUT, PATCH or DELETE" ;; esac
+  case "$BODY" in '{'*|'['*|'<'*) [ -r "$BODY" ] || die "the body option takes a file path, and this looks like the body itself: write it to a file and pass the path" ;; esac
   [ -z "$BODY" ] || [ -r "$BODY" ] || die "body file not readable: $BODY"
 fi
 command -v curl >/dev/null || die "curl is not installed"
@@ -66,30 +68,18 @@ if [ -z "$ENV_FILE" ]; then
   done
 fi
 [ -n "$ENV_FILE" ] && [ -f "$ENV_FILE" ] || die "no connection file: pass --env FILE, set FS_CONNECTION_FILE, or put connection.env or .env in the working directory"
-for k in FS_USERNAME FS_PASSWORD FS_PROJECT_ID FS_REST_BASE_URL FS_HOST FS_SCHEME FS_PORT; do printf -v "$k" '%s' ''; done
-# Read literally, nothing executed; the key is checked before printf -v sees it (an array subscript in a name would run code).
-while IFS= read -r line || [ -n "$line" ]; do
-  line="${line%$'\r'}"
-  line="${line#"${line%%[![:space:]]*}"}"
-  case "$line" in ''|'#'*) continue ;; esac
-  case "$line" in export[[:space:]]*) line="${line#export}"; line="${line#"${line%%[![:space:]]*}"}" ;; esac
-  case "$line" in *=*) ;; *) continue ;; esac
-  k="${line%%=*}"; v="${line#*=}"
-  [[ "$k" =~ ^FS_[A-Z0-9_]+$ ]] || continue
-  case "$v" in
-    \'*) v="${v#\'}"; v="${v%%\'*}" ;;
-    \"*) v="${v#\"}"; v="${v%%\"*}" ;;
-    *)   v="${v%%[[:space:]]#*}"; v="${v%"${v##*[![:space:]]}"}" ;;
-  esac
-  printf -v "$k" '%s' "$v"
-done < "$ENV_FILE"
+for k in FS_USERNAME FS_PASSWORD FS_PASSWORD_SOURCE FS_PROJECT_ID FS_REST_BASE_URL FS_HOST FS_SCHEME FS_PORT; do printf -v "$k" '%s' ''; done
+# shellcheck source=fs-connection.sh
+. "$(dirname "${BASH_SOURCE[0]}")/fs-connection.sh" 2>/dev/null || die "fs-connection.sh is missing: it belongs next to this script"
+fs_connection_read "$ENV_FILE" || die "$FSC_ERROR"
 if [ -z "$FS_REST_BASE_URL" ] && [ -n "$FS_HOST" ]; then
   FS_HOST="${FS_HOST#*://}"; FS_HOST="${FS_HOST%%/*}"
   s="${FS_SCHEME:-https}"; p="${FS_PORT:-}"
   if [ -n "$p" ] && ! { [ "$s" = https ] && [ "$p" = 443 ]; } && ! { [ "$s" = http ] && [ "$p" = 80 ]; }; then FS_REST_BASE_URL="$s://$FS_HOST:$p/rest/v1"; else FS_REST_BASE_URL="$s://$FS_HOST/rest/v1"; fi
 fi
+fs_connection_password || die "$FSC_ERROR (connection file $ENV_FILE)"
 for v in FS_USERNAME FS_PASSWORD FS_PROJECT_ID FS_REST_BASE_URL; do
-  [ -n "${!v}" ] || die "$v is empty or missing in $ENV_FILE (FS_REST_BASE_URL, or FS_HOST for the host alone)"
+  [ -n "${!v}" ] || die "$v is empty or missing in $ENV_FILE (FS_REST_BASE_URL, or FS_HOST for the host alone; FS_PASSWORD, or FS_PASSWORD_SOURCE='keychain:NAME')"
 done
 FS_REST_BASE_URL="${FS_REST_BASE_URL%/}"
 case "$FS_REST_BASE_URL" in */rest/v1) ;; *) FS_REST_BASE_URL="$FS_REST_BASE_URL/rest/v1" ;; esac

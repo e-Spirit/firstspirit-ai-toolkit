@@ -159,7 +159,9 @@ Which resolutions are transmitted is set on the project settings page's `CaaS`
 tag ("Transmitted resolutions"). Media cache headers on S3: preview is always
 `private, no-cache`; release is `public, max-age=<n>, s-maxage=<n>` with both values
 taken from the module's cache-control configuration (the documented defaults are 300
-and 900 seconds) `[core]`.
+and 900 seconds) `[core]`. From CaaS Connect 3.106.1 the focus of a picture is S3 metadata on the ORIGINAL
+(`fs-focus`, `fs-focus-orientation`), updated without a new upload when only the focus changes `[odfs]`
+(release notes 3.106.1; setup and the `kms:Decrypt` note: `firstspirit-installation`, CaaS Connect reference).
 
 > An `FS_REFERENCE` media value points at a media *document*, not an image —
 > fetch it, read `resolutionsMetaData`, pick a rendition. Never hand-build binary

@@ -81,27 +81,13 @@ else
   pass E1 "no unquoted \$ in .env values"
 fi
 
-# Nothing in the file is executed and the variables stay shell-local (nothing is exported to
-# child processes). Format: KEY=VALUE, optional `export`, a value in single or double quotes
-# (no escapes inside; the closing quote ends it) or bare up to an inline ` #` comment; a
-# trailing CR (a file saved with CRLF) is dropped. The key is checked against a strict
-# pattern BEFORE it reaches `printf -v`: bash evaluates an array subscript in the name
-# (`FS_X[$(cmd)]=…`) before it rejects it, which would run code from the file.
-while IFS= read -r line || [ -n "$line" ]; do
-  line="${line%$'\r'}"
-  line="${line#"${line%%[![:space:]]*}"}"
-  case "$line" in ''|'#'*) continue ;; esac
-  case "$line" in export[[:space:]]*) line="${line#export}"; line="${line#"${line%%[![:space:]]*}"}" ;; esac
-  case "$line" in *=*) ;; *) continue ;; esac
-  k="${line%%=*}"; v="${line#*=}"
-  [[ "$k" =~ ^FS_[A-Z0-9_]+$ ]] || continue
-  case "$v" in                                   # quoted value up to its closing quote; else up to an inline comment
-    \'*) v="${v#\'}"; v="${v%%\'*}" ;;
-    \"*) v="${v#\"}"; v="${v%%\"*}" ;;
-    *)   v="${v%%[[:space:]]#*}"; v="${v%"${v##*[![:space:]]}"}" ;;
-  esac
-  printf -v "$k" '%s' "$v"
-done < "$ENV_FILE"
+# Read by fs-connection.sh (next to this script; the format is described there): nothing in the file is executed and
+# the variables stay shell-local. Instead of FS_PASSWORD the file may name an entry of the system's password store.
+# shellcheck source=fs-connection.sh
+. "$(dirname "${BASH_SOURCE[0]}")/fs-connection.sh" 2>/dev/null || { echo "fs-connection.sh is missing: it belongs next to this script" >&2; exit 2; }
+# A value of the file replaces one of the environment; a variable the file does not name keeps its environment value.
+fs_connection_read "$ENV_FILE" || { echo "$FSC_ERROR" >&2; exit 2; }
+fs_connection_password || { echo "$FSC_ERROR ($ENV_FILE)" >&2; exit 2; }
 for v in FS_USERNAME FS_PASSWORD FS_REST_BASE_URL FS_PROJECT_ID; do
   [ -n "${!v:-}" ] || { echo "$v is empty or missing in $ENV_FILE" >&2; exit 2; }
 done

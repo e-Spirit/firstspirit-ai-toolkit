@@ -14,9 +14,9 @@ description: >-
   firstspirit-api-reference (broker, IDProvider) and firstspirit-scripting or
   firstspirit-module-development (running the code).
 metadata:
-  source-commit: "fb4dffe"
-  published: "2026-12-07"
-  toolkit-version: "0.10.0"
+  source-commit: "1923994"
+  published: "2026-12-17"
+  toolkit-version: "0.11.0"
 ---
 
 > **Beta.** Early public release. Feedback welcome; behaviour and structure may change.
@@ -124,6 +124,7 @@ the FS version you built against and re-check after upgrades.
 Collaboration documentation —
 [installation guide](https://docs.crownpeak.com/firstspirit/collaboration/installation-guide/),
 [API guide](https://docs.crownpeak.com/firstspirit/collaboration/collaboration-api-guide/index-2.html),
+[API Javadoc](https://docs.crownpeak.com/modules/collaboration/api/),
 [configuring AI agents](https://docs.crownpeak.com/firstspirit/collaboration/configuring-ai-agents/),
 [user guide](https://docs.crownpeak.com/firstspirit/collaboration/user-guide/).
 Statements tagged `[verify]` are not yet confirmed against a live install.*

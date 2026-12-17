@@ -80,6 +80,7 @@ probe; the "throwaway" column says what a probe would have to create and delete.
 | SKILL.md → Error Codes | which status each failure produces (400 / 404 / 500) | none | low — partially covered by R8, W2, W6 |
 | SKILL.md → Language Handling for non-text editors (DOM, FS_REFERENCE) | GET → jq → PATCH works on structured editors too | a page with such editors | medium — every write probe hits a text field |
 | content-management.md → Release Workflow (real release, not `checkOnly`) | release changes state | released throwaway page | not planned — state change on shared projects |
+| content-schemas.md (all of it); SKILL.md → Templates, the `0.0.34-beta` block | schemas, tables, table templates, mapping, style and table format templates, template revisions | none; read calls and one write run by hand on 2026-12-17 (schema, tables, table template, mapping, data source); style and table format template writes not run |
 
 ## How to add a probe
 

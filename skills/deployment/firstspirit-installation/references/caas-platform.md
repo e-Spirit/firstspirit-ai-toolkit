@@ -51,7 +51,7 @@ CaaS Connect replaced it in July 2020. The platform stays compatible and both mo
 
 ## Updating the platform: the MongoDB chain and the notices `[odfs]`
 
-*CaaS Platform release notes* (21.4.3, 05.10.2026, read 2026-10-13; 21.5.0 to 21.9.0, 01.12.2026, read 2026-12-07): about 290 entries, 71 update notices; the fixes are not summarised. Read every notice between your version and the target.
+*CaaS Platform release notes* (21.4.3, 05.10.2026, read 2026-10-13; 21.5.0 to 21.9.0, 01.12.2026, read 2026-12-07; 21.9.1 and 21.9.2, 10.12.2026, read 2026-12-17, fixes only): about 290 entries, 71 update notices; the fixes are not summarised. Read every notice between your version and the target.
 
 **Do not skip the MongoDB steps.** A new MongoDB comes with a platform release that needs a minimum installed version, and the compatibility switch (`featureCompatibilityVersion`) is raised in a **later** release on purpose, so the update runs without downtime:
 

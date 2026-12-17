@@ -41,7 +41,7 @@ git clone https://github.com/e-Spirit/fcecom-frontend-api-backend
 cd fcecom-frontend-api-backend
 npm i
 # create config/local.yml (from config/example.yml) — git-ignored, never commit keys
-npm start                       # default port 3001, base path /api
+npm start                       # default port 3001, base path /api (a Bridge on commons defaults to 3000)
 ```
 
 Configuration is node-config YAML; every key also has an environment variable

@@ -5,9 +5,10 @@
 # These tools exist because the REST API cannot create or edit table templates, tables,
 # mappings or data sources.
 #
-# Uses the same .env as the FirstSpirit AI Toolkit's firstspirit-rest-api skill
-# (its SKILL.md -> Setup): FS_REST_BASE_URL, FS_USERNAME, FS_PASSWORD, FS_PROJECT_ID.
-# Optional: FS_TEMPLATE_SET_UID (default html).
+# Uses the same connection file as the rest of the firstspirit-rest-api skill (its SKILL.md -> Setup):
+# FS_REST_BASE_URL, FS_USERNAME, FS_PROJECT_ID and FS_PASSWORD, or FS_PASSWORD_SOURCE='keychain:NAME' for an
+# entry of the system's password store. Optional: FS_TEMPLATE_SET_UID (default html). The file is read by
+# ../fs-connection.sh: line by line, never sourced, so a $ in a value needs no quoting and nothing in it runs.
 #
 #   FS_PROJECT_ROOT  where templates, backups and scratch go   (default: current directory)
 #   FS_ENV_FILE      the credentials file                      (default: $FS_PROJECT_ROOT/.env)
@@ -22,21 +23,30 @@ export FS_BIN_DIR REPO_ROOT
 if [ ! -f "$FS_ENV_FILE" ]; then
     echo "fs-env: no credentials file at $FS_ENV_FILE." >&2
     echo "        Create the .env described in the firstspirit-rest-api skill (Setup):" >&2
-    echo "        FS_REST_BASE_URL=https://<host>/rest/v1, FS_USERNAME, FS_PASSWORD='<password>', FS_PROJECT_ID" >&2
+    echo "        FS_REST_BASE_URL=https://<host>/rest/v1, FS_USERNAME, FS_PROJECT_ID, and FS_PASSWORD or FS_PASSWORD_SOURCE" >&2
     echo "        or point FS_ENV_FILE at an existing one." >&2
     exit 1
 fi
 
-# Sourced by the shell, as in the firstspirit-rest-api skill: single-quote any value with a $.
 # Not exported: the values stay in this shell, and the password reaches curl only through the
 # mode-600 config file each tool writes. A 429 that names failed logins means wrong
 # credentials: fix them before trying again.
-# shellcheck disable=SC1090
-. "$FS_ENV_FILE"
+# shellcheck source=../fs-connection.sh
+. "$FS_BIN_DIR/../fs-connection.sh" 2>/dev/null || { echo "fs-env: fs-connection.sh is missing: it belongs in the scripts folder above this one" >&2; exit 1; }
+# A value of the file replaces one of the environment; a variable the file does not name keeps its environment value.
+# The file is read literally. One written for a shell (\$ for a dollar, ${VAR}, $(command)) logs in with a value
+# other than the shell would have made of it, and failed logins lock the account: warn before the first call.
+if grep -qE '^[[:space:]]*(export[[:space:]]+)?FS_[A-Z0-9_]+=.*(\\\$|\$\{|\$\()' "$FS_ENV_FILE"; then
+    echo "fs-env: $FS_ENV_FILE holds a value with \\\$, \${…} or \$(…). The file is read literally, not as shell:" >&2
+    echo "        if a login fails, write the value as it is (a dollar needs no backslash) before trying again." >&2
+fi
+fs_connection_read "$FS_ENV_FILE" || { echo "fs-env: $FSC_ERROR" >&2; exit 1; }
+fs_connection_password || { echo "fs-env: $FSC_ERROR ($FS_ENV_FILE)" >&2; exit 1; }
+FS_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # again: the file must not move it
 
 for _var in FS_REST_BASE_URL FS_USERNAME FS_PASSWORD FS_PROJECT_ID; do
     if [ -z "${!_var:-}" ]; then
-        echo "fs-env: $_var is not set in $FS_ENV_FILE" >&2
+        echo "fs-env: $_var is not set in $FS_ENV_FILE (FS_PASSWORD, or FS_PASSWORD_SOURCE='keychain:NAME')" >&2
         exit 1
     fi
 done

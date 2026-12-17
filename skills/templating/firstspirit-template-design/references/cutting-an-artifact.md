@@ -89,6 +89,23 @@ file order with no groups, which is hard to use `[observed]` 2026-10-16.
 
 Review the same points: a form with ungrouped fields in markup order is a finding.
 
+## A long page: chapters, headings and anchors
+
+A long page (documentation, a guide, a legal text) needs a chapter structure and links to parts of it. Decide these
+once, for the whole project, before the first section template (see *Asked once, for the whole project*):
+
+- **Where the heading lives.** Three arrangements: the heading is a field of every section template; a heading is a
+  section template of its own, placed before the content it opens; or the chapters are the entries of a catalog. The
+  first repeats the field in every template, the second keeps the templates small and lets the editor reorder
+  headings with the content, the third fits a fixed chapter shape. Record which one and the heading levels it allows.
+- **Where an anchor comes from: use what the element already carries before adding a field.** A section has a name.
+  Taking the section's name as the anchor saves a field, a validation rule and a render template
+  `[observed]` 2026-12-14 (FirstSpirit 5.2.261216). Ask the question before proposing a
+  slug field.
+- **Anchors that must survive a copy of the page to another project** (a master rolled out to clones, a page moved
+  between projects): whether a section name is kept in that copy is `[verify]`; check it on the copy before a link
+  depends on it.
+
 ## Without an artifact
 
 Ask in this order; each answer decides the next question, and each leaf ends in a suggestion.

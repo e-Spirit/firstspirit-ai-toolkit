@@ -176,3 +176,15 @@ JSON escaping — only `.toJSON` is safe for a JSON sink. See
 `string-operations.md` → Output escaping. The deep CaaS/TPP mechanics of custom-JSON headless
 delivery (preview vs release, previewId/TPP ids) belong to `firstspirit-headless`; this section is
 just the template-language technique for assembling the output.
+
+## A render template that calls itself, and what it can read
+
+`[observed]` 2026-12-14 (FirstSpirit 5.2.261216), in a page-tree template:
+
+- A render template can call itself with `$CMS_RENDER$`: one that renders a site-structure folder and calls itself for
+  each folder inside it ran three levels deep, loop variables intact.
+- A lambda in a template can read `#global` and a loop variable of the surrounding template, for example
+  `list.filter(x -> x.id == set_c.id)` and
+  `x -> !x.page.formData.get(#global.language, "pt_title").get().isEmpty`.
+- The callee runs in the caller's scope (see above), so a render template that recurses should read its parameters and
+  `#global` and nothing else; a variable the caller happened to set is a hidden parameter.

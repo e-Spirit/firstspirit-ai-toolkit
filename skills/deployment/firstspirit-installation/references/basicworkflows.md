@@ -54,7 +54,7 @@ Manual steps that the release notes name:
 | 1.2.0 | Remove all release workflow artifacts, import the new package |
 | 1.1.2 | Remove all delete workflow artifacts, re-import |
 
-1.6.3 names no manual step: it removes the beta label of the AI Content Review (release notes 1.6.3, read 2026-12-07). Newer than 1.6.3 is not covered. Whether an update re-imports workflows by itself, and what the project app does to
+1.6.3 names no manual step: it removes the beta label of the AI Content Review (release notes 1.6.3, read 2026-12-07). 1.6.4 is a fix without a manual step (release notes read 2026-12-17). Newer than 1.6.4 is not covered. Whether an update re-imports workflows by itself, and what the project app does to
 workflows that exist in an older version, is `[verify]`.
 
 ## For the automation tools

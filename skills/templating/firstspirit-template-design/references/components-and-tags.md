@@ -122,7 +122,7 @@ Available header functions:
 
 - **ContentSelect:** output database content.
 - **Table:** output a `CMS_INPUT_DOMTABLE`.
-- **MenuGroup:** link folders of the same level (previous, next).
+- **MenuGroup:** link folders of the same level (previous, next, first, last, table of contents); it also outputs folders hidden from the navigation. Syntax: `firstspirit-templating-reference`, `templates/menu-group.md`.
 - **Navigation:** build navigation from the site structure.
 - **PageGroup:** link merged pages, also used between detail pages from content projections.
 - **Font:** renders text as an image (font, width, media and text are mandatory) `[odfs]` 2026.5; the inline `font()` function also exists (both in `firstspirit-templating-reference`, `templates/small-functions.md`).
